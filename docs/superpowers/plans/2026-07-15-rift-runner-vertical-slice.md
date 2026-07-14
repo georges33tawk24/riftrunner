@@ -4,14 +4,14 @@
 
 **Goal:** Build a tested Unity vertical slice containing landscape touch controls, responsive platforming, a blaster, one alien enemy, damage and respawn, a checkpoint, and stage completion.
 
-**Architecture:** A Unity 6.3 LTS project lives in `RiftRunner/`. Pure C# models hold timing, health, combat selection, and stage rules so Edit Mode tests cover important behavior without scenes. Focused MonoBehaviours adapt those models to Unity physics, UI, animation, and scene flow; an Editor builder creates the gray-box scene without manual Editor work.
+**Architecture:** A Unity 2021.3 LTS project lives in `RiftRunner/` and uses APIs that upgrade cleanly to Unity 6.3 LTS. Pure C# models hold timing, health, combat selection, and stage rules so Edit Mode tests cover important behavior without scenes. Focused MonoBehaviours adapt those models to Unity physics, UI, animation, and scene flow; an Editor builder creates the gray-box scene without manual Editor work.
 
-**Tech Stack:** Unity 6000.3.18f1, C#, Unity 2D physics, uGUI/EventSystem, NUnit Unity Test Framework, PNG frame animation, MP3/WAV audio.
+**Tech Stack:** Unity 2021.3.3f1, C#, Unity 2D physics, uGUI/EventSystem, NUnit Unity Test Framework, PNG frame animation, MP3/WAV audio.
 
 ## Global Constraints
 
 - The Unity project root is `/Users/user/Documents/game/RiftRunner`.
-- Use Unity 6000.3.18f1 throughout this plan; never open the project with Unity 2021.3.
+- Use the installed Unity 2021.3.3f1 throughout local development and Mac testing; reserve the Unity 6.3 LTS upgrade for final mobile verification on the publishing computer.
 - Runtime namespace is `RiftRunner`; editor-only namespace is `RiftRunner.Editor`.
 - Landscape orientation is mandatory; design reference resolution is 1920×1080.
 - The vertical slice works entirely offline and contains no ads, purchases, analytics, cloud save, or network code.
@@ -92,19 +92,19 @@ RiftRunner/
 - Create: `.gitignore`
 
 **Interfaces:**
-- Consumes: Unity Editor at `/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity`.
+- Consumes: Unity Editor at `/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity`.
 - Produces: compilable `RiftRunner.Runtime`, `RiftRunner.EditModeTests`, and `RiftRunner.PlayModeTests` assemblies.
 
-- [ ] **Step 1: Create the project with Unity 6.3**
+- [ ] **Step 1: Create the project with Unity 2021.3**
 
 Run:
 
 ```bash
 mkdir -p /Users/user/Documents/game/artifacts
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -createProject /Users/user/Documents/game/RiftRunner -logFile /Users/user/Documents/game/artifacts/create-project.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -createProject /Users/user/Documents/game/RiftRunner -logFile /Users/user/Documents/game/artifacts/create-project.log
 ```
 
-Expected: exit code 0 and `RiftRunner/ProjectSettings/ProjectVersion.txt` contains `6000.3.18f1`.
+Expected: exit code 0 and `RiftRunner/ProjectSettings/ProjectVersion.txt` contains `2021.3.3f1`.
 
 - [ ] **Step 2: Add assembly definitions**
 
@@ -154,7 +154,7 @@ namespace RiftRunner.Tests.EditMode
         [Test]
         public void UsesUnity63()
         {
-            Assert.That(Application.unityVersion, Does.StartWith("6000.3"));
+            Assert.That(Application.unityVersion, Does.StartWith("2021.3"));
         }
     }
 }
@@ -191,7 +191,7 @@ artifacts/*.log
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/artifacts/editmode.xml -logFile /Users/user/Documents/game/artifacts/editmode.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/artifacts/editmode.xml -logFile /Users/user/Documents/game/artifacts/editmode.log
 ```
 
 Expected: exit code 0 and one passing `UsesUnity63` test.
@@ -200,7 +200,7 @@ Expected: exit code 0 and one passing `UsesUnity63` test.
 
 ```bash
 git add .gitignore RiftRunner
-git commit -m "build: create Unity 6.3 project and test harness"
+git commit -m "build: create Unity 2021 project and test harness"
 ```
 
 ## Task 2: Add Unified Keyboard and Touch Input
@@ -579,16 +579,16 @@ namespace RiftRunner.Movement
             if (dashRemaining > 0f)
             {
                 dashRemaining -= dt;
-                body.linearVelocity = new Vector2(facing * dashSpeed, 0f);
+                body.velocity = new Vector2(facing * dashSpeed, 0f);
                 return;
             }
 
             float targetX = command.Move * runSpeed;
-            float velocityX = Mathf.MoveTowards(body.linearVelocity.x, targetX, acceleration * dt);
-            float velocityY = body.linearVelocity.y;
+            float velocityX = Mathf.MoveTowards(body.velocity.x, targetX, acceleration * dt);
+            float velocityY = body.velocity.y;
             if (jumpWindow.TryConsumeJump()) velocityY = jumpSpeed;
             if (!command.JumpHeld && velocityY > 0f) velocityY *= 0.55f;
-            body.linearVelocity = new Vector2(velocityX, velocityY);
+            body.velocity = new Vector2(velocityX, velocityY);
         }
     }
 }
@@ -874,7 +874,7 @@ namespace RiftRunner.Combat
             damage = amount;
             remaining = lifetime;
             owner = projectileOwner;
-            body.linearVelocity = velocity;
+            body.velocity = velocity;
         }
 
         private void Update()
@@ -1105,15 +1105,15 @@ namespace RiftRunner.Enemies
             switch (brain.Decide(delta.magnitude))
             {
                 case EnemyAction.Chase:
-                    body.linearVelocity = new Vector2(Mathf.Sign(delta.x) * speed, body.linearVelocity.y);
+                    body.velocity = new Vector2(Mathf.Sign(delta.x) * speed, body.velocity.y);
                     break;
                 case EnemyAction.Attack:
-                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                    body.velocity = new Vector2(0f, body.velocity.y);
                     var damageable = target.GetComponent<IDamageable>();
                     damageable?.ApplyDamage(new DamageInfo(contactDamage, transform.position));
                     break;
                 default:
-                    body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                    body.velocity = new Vector2(0f, body.velocity.y);
                     break;
             }
         }
@@ -1559,7 +1559,7 @@ namespace RiftRunner.Editor
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -executeMethod RiftRunner.Editor.VerticalSliceBuilder.Build -logFile /Users/user/Documents/game/artifacts/build-scene.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -executeMethod RiftRunner.Editor.VerticalSliceBuilder.Build -logFile /Users/user/Documents/game/artifacts/build-scene.log
 ```
 
 Expected: exit code 0 and `VerticalSlice.unity` exists.
@@ -1584,7 +1584,7 @@ namespace RiftRunner.Tests.PlayMode
             yield return null;
             Assert.That(UnityEngine.GameObject.Find("Player"), Is.Not.Null);
             Assert.That(UnityEngine.GameObject.Find("Alien"), Is.Not.Null);
-            Assert.That(UnityEngine.Object.FindFirstObjectByType<StageController>(), Is.Not.Null);
+            Assert.That(UnityEngine.Object.FindObjectOfType<StageController>(), Is.Not.Null);
         }
     }
 }
@@ -1595,7 +1595,7 @@ namespace RiftRunner.Tests.PlayMode
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/artifacts/playmode.xml -logFile /Users/user/Documents/game/artifacts/playmode.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/artifacts/playmode.xml -logFile /Users/user/Documents/game/artifacts/playmode.log
 ```
 
 Expected: one passing Play Mode test and no compile errors.
@@ -1762,6 +1762,7 @@ git commit -m "feat: integrate licensed vertical-slice assets"
 
 ```csharp
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 
 namespace RiftRunner.Editor
@@ -1790,9 +1791,9 @@ namespace RiftRunner.Editor
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/artifacts/editmode-final.xml -logFile /Users/user/Documents/game/artifacts/editmode-final.log
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/artifacts/playmode-final.xml -logFile /Users/user/Documents/game/artifacts/playmode-final.log
-/Applications/Unity/Hub/Editor/6000.3.18f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -executeMethod RiftRunner.Editor.BuildAutomation.BuildMacDevelopment -logFile /Users/user/Documents/game/artifacts/build-final.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/artifacts/editmode-final.xml -logFile /Users/user/Documents/game/artifacts/editmode-final.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/artifacts/playmode-final.xml -logFile /Users/user/Documents/game/artifacts/playmode-final.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -executeMethod RiftRunner.Editor.BuildAutomation.BuildMacDevelopment -logFile /Users/user/Documents/game/artifacts/build-final.log
 ```
 
 Expected: both suites pass, build exits 0, and `RiftRunner.app` exists.
@@ -1804,9 +1805,9 @@ Create `README.md` with:
 ```markdown
 # Rift Runner: Lost Render
 
-Unity version: 6000.3.18f1.
+Local development version: 2021.3.3f1. Final mobile publishing target: Unity 6.3 LTS.
 
-Open the `RiftRunner` folder as a Unity project. If Unity Hub reports that the exact Editor is missing, install Unity 6.3.18f1 and reopen without changing versions. The first playable scene is `Assets/RiftRunner/Scenes/VerticalSlice.unity`.
+Open the `RiftRunner` folder as a Unity project. Unity 6.3 LTS may upgrade the project once on the publishing computer; commit or copy the project before accepting the upgrade. The first playable scene is `Assets/RiftRunner/Scenes/VerticalSlice.unity`.
 
 Keyboard controls: A/D or arrow keys move, Space jumps, J fires, and K dashes. Mobile controls appear automatically in Play Mode and device builds.
 ```

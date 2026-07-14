@@ -120,7 +120,7 @@ Additional short effects are required for jump, land, dash, player damage, enemy
 
 ## Technical Architecture
 
-The project targets Unity 6.3 LTS and C#. Unity 2021.3.3f1 is currently installed on the machine, so Unity 6.3 LTS with Android Build Support and iOS Build Support must be installed before editor-based implementation and builds. Systems communicate through small public interfaces and events rather than scene-wide object searches.
+Local development and Mac test builds use the installed Unity 2021.3.3f1 editor and a compatibility-safe C# API subset. Before final Android/iOS builds, the project will be upgraded once to Unity 6.3 LTS on the publishing computer and reverified there. Systems communicate through small public interfaces and events rather than scene-wide object searches.
 
 ### Runtime Components
 
