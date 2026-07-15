@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -18,7 +19,7 @@ public sealed class TouchActionButton : MonoBehaviour, IPointerDownHandler, IPoi
     [SerializeField] private PlayerInputRouter router;
     [SerializeField] private Action action;
 
-    private bool isPressed;
+    private readonly HashSet<int> activePointerIds = new HashSet<int>();
 
     public void Configure(PlayerInputRouter inputRouter, Action configuredAction)
     {
@@ -34,36 +35,41 @@ public sealed class TouchActionButton : MonoBehaviour, IPointerDownHandler, IPoi
     public void OnPointerDown(PointerEventData eventData)
     {
         EnsureConfigured();
-        if (isPressed)
+        int pointerId = GetPointerId(eventData);
+        if (!activePointerIds.Add(pointerId) || activePointerIds.Count != 1)
         {
             return;
         }
 
-        isPressed = true;
         ApplyPressedState(true);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         EnsureConfigured();
-        if (!isPressed)
+        int pointerId = GetPointerId(eventData);
+        if (!activePointerIds.Remove(pointerId) || activePointerIds.Count != 0)
         {
             return;
         }
 
-        isPressed = false;
         ApplyPressedState(false);
     }
 
     private void OnDisable()
     {
-        if (!isPressed || router == null)
+        if (activePointerIds.Count == 0 || router == null)
         {
             return;
         }
 
-        isPressed = false;
+        activePointerIds.Clear();
         ApplyPressedState(false);
+    }
+
+    private static int GetPointerId(PointerEventData eventData)
+    {
+        return eventData == null ? int.MinValue : eventData.pointerId;
     }
 
     private void ApplyPressedState(bool pressed)

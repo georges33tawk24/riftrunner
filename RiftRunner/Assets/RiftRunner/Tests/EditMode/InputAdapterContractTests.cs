@@ -22,7 +22,7 @@ public sealed class InputAdapterContractTests
     }
 
     [Test]
-    public void KeyboardHeldInputsPersistWhileOneShotInputsAreConsumedOnce()
+    public void KeyboardCommandIsFrameLatchedForMultipleConsumers()
     {
         FakeKeyboardInputSource keyboard = new FakeKeyboardInputSource();
         keyboard.Hold(KeyCode.A, KeyCode.Space, KeyCode.J);
@@ -40,10 +40,18 @@ public sealed class InputAdapterContractTests
 
         PlayerCommand second = input.ConsumeCommand();
         Assert.That(second.Move, Is.EqualTo(-1f));
-        Assert.That(second.JumpPressed, Is.False);
+        Assert.That(second.JumpPressed, Is.True);
         Assert.That(second.JumpHeld, Is.True);
         Assert.That(second.FireHeld, Is.True);
-        Assert.That(second.DashPressed, Is.False);
+        Assert.That(second.DashPressed, Is.True);
+
+        router.PollKeyboard();
+        PlayerCommand nextFrame = input.ConsumeCommand();
+        Assert.That(nextFrame.Move, Is.EqualTo(-1f));
+        Assert.That(nextFrame.JumpPressed, Is.False);
+        Assert.That(nextFrame.JumpHeld, Is.True);
+        Assert.That(nextFrame.FireHeld, Is.True);
+        Assert.That(nextFrame.DashPressed, Is.False);
     }
 
     [TestCase(KeyCode.A, -1f)]
@@ -80,6 +88,7 @@ public sealed class InputAdapterContractTests
         jump.OnPointerDown(null);
         fire.OnPointerDown(null);
         dash.OnPointerDown(null);
+        touchRouter.PollKeyboard();
 
         AssertCommandsEqual(keyboardRouter.ConsumeCommand(), touchRouter.ConsumeCommand());
         AssertCommandsEqual(keyboardRouter.ConsumeCommand(), touchRouter.ConsumeCommand());
@@ -87,6 +96,7 @@ public sealed class InputAdapterContractTests
         right.OnPointerUp(null);
         jump.OnPointerUp(null);
         fire.OnPointerUp(null);
+        touchRouter.PollKeyboard();
 
         PlayerCommand released = touchRouter.ConsumeCommand();
         Assert.That(released.Move, Is.Zero);
@@ -102,6 +112,48 @@ public sealed class InputAdapterContractTests
         Assert.Throws<InvalidOperationException>(() => button.OnPointerDown(null));
         Assert.Throws<ArgumentNullException>(
             () => button.Configure(null, TouchActionButton.Action.Jump));
+    }
+
+    [Test]
+    public void DisablingRouterClearsHeldAndQueuedInput()
+    {
+        PlayerInputRouter router = CreateRouter();
+        router.SetTouchRightHeld(true);
+        router.SetTouchJumpHeld(true);
+        router.SetTouchFireHeld(true);
+        router.PressTouchDash();
+        router.PollKeyboard();
+
+        router.gameObject.SetActive(false);
+
+        PlayerCommand command = router.ConsumeCommand();
+        Assert.That(command.Move, Is.Zero);
+        Assert.That(command.JumpPressed, Is.False);
+        Assert.That(command.JumpHeld, Is.False);
+        Assert.That(command.FireHeld, Is.False);
+        Assert.That(command.DashPressed, Is.False);
+    }
+
+    [Test]
+    public void TouchButtonRemainsHeldUntilEveryPointerReleases()
+    {
+        PlayerInputRouter router = CreateRouter();
+        TouchActionButton right = CreateButton(router, TouchActionButton.Action.Right);
+        PointerEventData firstPointer = new PointerEventData(null) { pointerId = 1 };
+        PointerEventData secondPointer = new PointerEventData(null) { pointerId = 2 };
+
+        right.OnPointerDown(firstPointer);
+        right.OnPointerDown(secondPointer);
+        router.PollKeyboard();
+        Assert.That(router.ConsumeCommand().Move, Is.EqualTo(1f));
+
+        right.OnPointerUp(firstPointer);
+        router.PollKeyboard();
+        Assert.That(router.ConsumeCommand().Move, Is.EqualTo(1f));
+
+        right.OnPointerUp(secondPointer);
+        router.PollKeyboard();
+        Assert.That(router.ConsumeCommand().Move, Is.Zero);
     }
 
     private IPlayerInputSource CreateRouter(
@@ -156,7 +208,7 @@ public sealed class InputAdapterContractTests
 
         public bool WasPressedThisFrame(KeyCode key)
         {
-            return pressedKeys.Contains(key);
+            return pressedKeys.Remove(key);
         }
 
         public void Hold(params KeyCode[] keys)

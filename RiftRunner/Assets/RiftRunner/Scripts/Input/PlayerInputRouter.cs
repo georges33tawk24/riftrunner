@@ -7,6 +7,7 @@ public sealed class PlayerInputRouter : MonoBehaviour, IPlayerInputSource
 {
     private readonly PlayerInputBuffer inputBuffer = new PlayerInputBuffer();
     private IKeyboardInputSource keyboard = LegacyKeyboardInputSource.Instance;
+    private PlayerCommand currentCommand;
 
     private bool keyboardLeftHeld;
     private bool keyboardRightHeld;
@@ -40,11 +41,12 @@ public sealed class PlayerInputRouter : MonoBehaviour, IPlayerInputSource
         }
 
         RefreshHeldInputs();
+        currentCommand = inputBuffer.Consume();
     }
 
     public PlayerCommand ConsumeCommand()
     {
-        return inputBuffer.Consume();
+        return currentCommand;
     }
 
     public void SetTouchLeftHeld(bool held)
@@ -84,6 +86,22 @@ public sealed class PlayerInputRouter : MonoBehaviour, IPlayerInputSource
     private void Update()
     {
         PollKeyboard();
+    }
+
+    private void OnDisable()
+    {
+        keyboardLeftHeld = false;
+        keyboardRightHeld = false;
+        keyboardJumpHeld = false;
+        keyboardFireHeld = false;
+        touchLeftHeld = false;
+        touchRightHeld = false;
+        touchJumpHeld = false;
+        touchFireHeld = false;
+
+        RefreshHeldInputs();
+        inputBuffer.Consume();
+        currentCommand = default(PlayerCommand);
     }
 
     private void RefreshHeldInputs()
