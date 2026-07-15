@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- The Unity project root is `/Users/user/Documents/game/RiftRunner`.
+- The Unity project root is `/Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner`.
 - Use the installed Unity 2021.3.3f1 throughout local development and Mac testing; reserve the Unity 6.3 LTS upgrade for final mobile verification on the publishing computer.
 - Runtime namespace is `RiftRunner`; editor-only namespace is `RiftRunner.Editor`.
 - Landscape orientation is mandatory; design reference resolution is 1920×1080.
@@ -100,8 +100,8 @@ RiftRunner/
 Run:
 
 ```bash
-mkdir -p /Users/user/Documents/game/artifacts
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -createProject /Users/user/Documents/game/RiftRunner -logFile /Users/user/Documents/game/artifacts/create-project.log
+mkdir -p /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -createProject /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/create-project.log
 ```
 
 Expected: exit code 0 and `RiftRunner/ProjectSettings/ProjectVersion.txt` contains `2021.3.3f1`.
@@ -191,7 +191,7 @@ artifacts/*.log
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/artifacts/editmode.xml -logFile /Users/user/Documents/game/artifacts/editmode.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/editmode.xml -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/editmode.log
 ```
 
 Expected: exit code 0 and one passing `UsesUnity63` test.
@@ -1559,7 +1559,7 @@ namespace RiftRunner.Editor
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -executeMethod RiftRunner.Editor.VerticalSliceBuilder.Build -logFile /Users/user/Documents/game/artifacts/build-scene.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -executeMethod RiftRunner.Editor.VerticalSliceBuilder.Build -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/build-scene.log
 ```
 
 Expected: exit code 0 and `VerticalSlice.unity` exists.
@@ -1595,7 +1595,7 @@ namespace RiftRunner.Tests.PlayMode
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/artifacts/playmode.xml -logFile /Users/user/Documents/game/artifacts/playmode.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/playmode.xml -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/playmode.log
 ```
 
 Expected: one passing Play Mode test and no compile errors.
@@ -1628,14 +1628,14 @@ git commit -m "feat: add generated gray-box vertical slice"
 Run these commands individually:
 
 ```bash
-mkdir -p /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Hero
-mkdir -p /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Alien02
-mkdir -p /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Controls
-mkdir -p /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Audio/RuntimeSamples
-unzip -j /Users/user/Downloads/craftpix-net-433232-game-character-sprites-pack.zip 'Png/Character/Idle/*.png' 'Png/Character/Walk/*.png' 'Png/Character/Jump/*.png' 'Png/Guns/Guns01.png' -d /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Hero
-unzip -j /Users/user/Downloads/craftpix-net-104412-alien-v5-enemy-sprite-set.zip 'PNG/Alien02/Idle/*.png' 'PNG/Alien02/Walk/*.png' 'PNG/Alien02/Attack/*.png' -d /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Alien02
-unzip -j /Users/user/Downloads/mobile-controls-1.zip 'Sprites/Style A/Large (2+?)/direction_left.png' 'Sprites/Style A/Large (2+?)/direction_right.png' 'Sprites/Icons/Large (2+?)/icon_jump.png' 'Sprites/Icons/Large (2+?)/icon_fire.png' 'Sprites/Icons/Large (2+?)/icon_burst.png' -d /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Controls
-unzip -j /Users/user/Downloads/craftpix-net-892183-free-cyberpunk-audio-pack-4-for-pixel-games.zip 'Music/MP3/Battle_theme_exclusion_zone_looped.mp3' 'Sounds/Shot_1.wav' 'Sounds/Pumpkin_portal_magic.wav' -d /Users/user/Documents/game/RiftRunner/Assets/RiftRunner/Audio/RuntimeSamples
+mkdir -p /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Hero
+mkdir -p /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Alien02
+mkdir -p /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Controls
+mkdir -p /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Audio/RuntimeSamples
+unzip -j /Users/user/Downloads/craftpix-net-433232-game-character-sprites-pack.zip 'Png/Character/Idle/*.png' 'Png/Character/Walk/*.png' 'Png/Character/Jump/*.png' 'Png/Guns/Guns01.png' -d /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Hero
+unzip -j /Users/user/Downloads/craftpix-net-104412-alien-v5-enemy-sprite-set.zip 'PNG/Alien02/Idle/*.png' 'PNG/Alien02/Walk/*.png' 'PNG/Alien02/Attack/*.png' -d /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Alien02
+unzip -j /Users/user/Downloads/mobile-controls-1.zip 'Sprites/Style A/Large (2+?)/direction_left.png' 'Sprites/Style A/Large (2+?)/direction_right.png' 'Sprites/Icons/Large (2+?)/icon_jump.png' 'Sprites/Icons/Large (2+?)/icon_fire.png' 'Sprites/Icons/Large (2+?)/icon_burst.png' -d /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Art/RuntimeSamples/Controls
+unzip -j /Users/user/Downloads/craftpix-net-892183-free-cyberpunk-audio-pack-4-for-pixel-games.zip 'Music/MP3/Battle_theme_exclusion_zone_looped.mp3' 'Sounds/Shot_1.wav' 'Sounds/Pumpkin_portal_magic.wav' -d /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner/Assets/RiftRunner/Audio/RuntimeSamples
 ```
 
 Expected: hero idle/walk/jump frames, Alien02 idle/walk/attack frames, five control images, one music track, and two effects are present.
@@ -1791,9 +1791,9 @@ namespace RiftRunner.Editor
 Run:
 
 ```bash
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/artifacts/editmode-final.xml -logFile /Users/user/Documents/game/artifacts/editmode-final.log
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/artifacts/playmode-final.xml -logFile /Users/user/Documents/game/artifacts/playmode-final.log
-/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/RiftRunner -executeMethod RiftRunner.Editor.BuildAutomation.BuildMacDevelopment -logFile /Users/user/Documents/game/artifacts/build-final.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -runTests -testPlatform EditMode -testResults /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/editmode-final.xml -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/editmode-final.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -runTests -testPlatform PlayMode -testResults /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/playmode-final.xml -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/playmode-final.log
+/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity -batchmode -quit -projectPath /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/RiftRunner -executeMethod RiftRunner.Editor.BuildAutomation.BuildMacDevelopment -logFile /Users/user/Documents/game/.worktrees/rift-runner-vertical-slice/artifacts/build-final.log
 ```
 
 Expected: both suites pass, build exits 0, and `RiftRunner.app` exists.

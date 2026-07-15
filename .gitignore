@@ -1,5 +1,6 @@
 .DS_Store
 .worktrees/
+.superpowers/
 RiftRunner/[Ll]ibrary/
 RiftRunner/[Tt]emp/
 RiftRunner/[Oo]bj/
