@@ -38,7 +38,7 @@
 **Produces:** A two-layer command that establishes a built-in-only local runtime baseline and adds a mandatory publishing-computer uGUI package gate without pretending to run Unity.
 
 - [ ] Default mode locates UnityEngine.CoreModule.dll, Physics2DModule.dll, and InputLegacyModule.dll under /Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed; fail with a clear missing-assembly message.
-- [ ] Create a net8.0 compile-only project whose default mode includes Core plus all non-Editor runtime scripts except `Scripts/Input/TouchActionButton.cs` and future `Scripts/UI/**/*.cs` paths, and references built-in assemblies without copying them.
+- [ ] Create a netstandard2.1 compile-only project whose default mode includes Core plus all non-Editor runtime scripts except `Scripts/Input/TouchActionButton.cs` and future `Scripts/UI/**/*.cs` paths, and references built-in assemblies without copying them.
 - [ ] Run default mode before adapters exist and capture the clean local baseline from the repository and an external working directory.
 - [ ] Add `--require-ugui`/`UNITY_UGUI_ASSEMBLY` strict mode that requires the `com.unity.ugui` `UnityEngine.UI.dll`, includes the uGUI/EventSystems smoke and excluded adapter paths, fails clearly when unavailable, and is mandatory on the publishing computer.
 - [ ] Document that this verifies C# references only, not Unity serialization, scenes, physics execution, or Play Mode.
