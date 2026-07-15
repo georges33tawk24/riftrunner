@@ -27,6 +27,22 @@ public static class ProjectSmokeTests
             "Expected Near to reject a negative tolerance.");
     }
 
+    [CoreTest("Near rejects finite compared with NaN")]
+    public static void NearRejectsFiniteComparedWithNaN()
+    {
+        AssertEx.Throws<InvalidOperationException>(
+            () => AssertEx.Near(1f, float.NaN, 0.01f, "Values should be near."),
+            "Expected Near to reject a finite value compared with NaN.");
+    }
+
+    [CoreTest("Near rejects NaN compared with finite")]
+    public static void NearRejectsNaNComparedWithFinite()
+    {
+        AssertEx.Throws<InvalidOperationException>(
+            () => AssertEx.Near(float.NaN, 1f, 0.01f, "Values should be near."),
+            "Expected Near to reject NaN compared with a finite value.");
+    }
+
     [CoreTest("Near rejects NaN tolerances")]
     public static void NearRejectsNaNTolerance()
     {

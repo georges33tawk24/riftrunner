@@ -36,6 +36,11 @@ public static class AssertEx
                 "Tolerance must be a non-negative number.");
         }
 
+        if (float.IsNaN(expected) || float.IsNaN(actual))
+        {
+            throw new InvalidOperationException(message);
+        }
+
         if (Math.Abs(expected - actual) > tolerance)
         {
             throw new InvalidOperationException(message);
