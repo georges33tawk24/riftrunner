@@ -29,6 +29,13 @@ public static class AssertEx
 
     public static void Near(float expected, float actual, float tolerance, string message)
     {
+        if (float.IsNaN(tolerance) || tolerance < 0f)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(tolerance),
+                "Tolerance must be a non-negative number.");
+        }
+
         if (Math.Abs(expected - actual) > tolerance)
         {
             throw new InvalidOperationException(message);
@@ -38,6 +45,11 @@ public static class AssertEx
     public static void Throws<TException>(Action action, string message)
         where TException : Exception
     {
+        if (action == null)
+        {
+            throw new ArgumentNullException(nameof(action));
+        }
+
         try
         {
             action();
