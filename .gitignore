@@ -21,3 +21,5 @@ RiftRunner/MemoryCaptures/
 *.VC.db
 artifacts/*.xml
 artifacts/*.log
+Tools/RiftRunner.CoreTests/bin/
+Tools/RiftRunner.CoreTests/obj/

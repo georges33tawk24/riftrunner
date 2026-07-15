@@ -1,0 +1,61 @@
+CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.
+PASS Near rejects finite compared with NaN
+PASS Near rejects NaN compared with finite
+PASS Near rejects NaN tolerances
+PASS Near rejects negative tolerances
+PASS Throws rejects null callbacks
+PASS float vector dot product handles large coordinates safely
+PASS float vector normalization remains finite for large coordinates
+PASS float vectors provide pure combat math
+PASS float vector squared magnitude handles large coordinates safely
+PASS float vector subtraction handles large coordinates safely
+PASS health and damage reject invalid numeric inputs
+PASS health clamps lethal damage at zero
+PASS health healing clamps at maximum
+PASS health ignores damage during invulnerability
+PASS target selection prefers a forward target over a slightly nearer rear target
+PASS target selection rejects invalid dead and out-of-range candidates
+PASS target selection rejects invalid numeric inputs
+PASS upgrade stacks aggregate three additive modifiers independent of order
+PASS upgrade stacks aggregate three multiplicative modifiers independent of order
+PASS upgrade stacks combine additively and multiplicatively independent of order
+PASS upgrade stacks reject aggregate underflow
+PASS upgrade stacks reject invalid numeric modifiers
+PASS upgrade stacks reject unrepresentable aggregate results
+PASS boss phase model rejects health fractions outside the finite unit interval
+PASS boss phases advance below thresholds and do not regress after healing
+PASS enemy attack advances through recovery before pursuing again
+PASS enemy brain rejects invalid public numeric inputs
+PASS enemy death is permanent
+PASS enemy enters pursuit when it observes a target inside detection range
+PASS enemy hit interrupts attack and resumes from a fresh observation
+PASS enemy starts an attack only after observing a target inside attack range
+PASS dash timer rejects invalid durations
+PASS dash waits for its cooldown before restarting
+PASS input buffer clamps horizontal movement
+PASS input buffer consumes one-shot presses and retains held inputs
+PASS input buffer rejects infinite movement
+PASS input buffer rejects NaN movement
+PASS jump window consumes one buffered jump inside coyote time
+PASS jump window expires coyote and buffered input after 0.12 seconds
+PASS jump window rejects invalid tick delta
+PASS jump window rejects non-finite durations
+PASS jump window rejects nonpositive durations
+PASS player command clamps finite movement
+PASS player command rejects non-finite movement
+PASS daily objectives are deterministic distinct and limited to completed stages
+PASS progression currency never becomes negative and detects overflow
+PASS progression owns weapon upgrades and hammer unlocks
+PASS progression retains best ratings and unlocks stages sequentially through six
+PASS save sanitization repairs corrupt version one data without losing valid unlocks
+PASS stage ratings count completion health and fragment goals
+PASS project version is pinned
+PASS boss level layout accepts its focused encounter structure
+PASS boss level layout waives normal content floors but keeps universal exit rules
+PASS normal level layout accepts all required substantial content
+PASS normal level layout reports each stable requirement code
+PASS stage progress blocks exits until every configured encounter is completed
+PASS stage progress respawns at the latest authored checkpoint
+PASS stage progress validates checkpoint encounter and fragment identifiers
+PASS stage progress validates public construction and terminal transitions
+59 passed, 0 failed
