@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 public enum UpgradeStat
 {
@@ -10,10 +11,10 @@ public enum UpgradeStat
 
 public sealed class UpgradeStack
 {
-    private Modifier damage;
-    private Modifier fireRate;
-    private Modifier critical;
-    private Modifier coins;
+    private readonly Modifier damage = new Modifier();
+    private readonly Modifier fireRate = new Modifier();
+    private readonly Modifier critical = new Modifier();
+    private readonly Modifier coins = new Modifier();
 
     public float DamageMultiplier
     {
@@ -69,26 +70,52 @@ public sealed class UpgradeStack
         }
     }
 
-    private struct Modifier
+    private sealed class Modifier
     {
-        private float additiveTotal;
-        private float multiplicativeTotal;
+        private readonly List<float> additiveBonuses = new List<float>();
+        private readonly List<float> multipliers = new List<float>();
 
         public float Value
         {
             get
             {
-                float multiplier = multiplicativeTotal == 0f ? 1f : multiplicativeTotal;
-                return (1f + additiveTotal) * multiplier;
+                double additiveTotal = 0d;
+                for (int index = 0; index < additiveBonuses.Count; index++)
+                {
+                    additiveTotal += additiveBonuses[index];
+                }
+
+                double multiplicativeTotal = 1d;
+                for (int index = 0; index < multipliers.Count; index++)
+                {
+                    multiplicativeTotal *= multipliers[index];
+                }
+
+                double result = (1d + additiveTotal) * multiplicativeTotal;
+                if (double.IsNaN(result) || double.IsInfinity(result) || result > float.MaxValue)
+                {
+                    throw new OverflowException("Upgrade result cannot be represented as a finite float.");
+                }
+
+                return (float)result;
             }
         }
 
         public void Add(float additiveBonus, float multiplier)
         {
-            additiveTotal += additiveBonus;
-            multiplicativeTotal = multiplicativeTotal == 0f
-                ? multiplier
-                : multiplicativeTotal * multiplier;
+            InsertCanonical(additiveBonuses, additiveBonus);
+            InsertCanonical(multipliers, multiplier);
+        }
+
+        private static void InsertCanonical(List<float> values, float value)
+        {
+            int index = values.BinarySearch(value);
+            if (index < 0)
+            {
+                index = ~index;
+            }
+
+            values.Insert(index, value);
         }
     }
 }

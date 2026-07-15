@@ -104,6 +104,58 @@ public static class CombatTests
             "Expected Float2 to reject infinite components.");
     }
 
+    [CoreTest("float vector squared magnitude handles large coordinates safely")]
+    public static void FloatVectorSquaredMagnitudeHandlesLargeCoordinatesSafely()
+    {
+        float large = 1e19f;
+        float expected = large * large;
+
+        AssertEx.Equal(
+            expected,
+            new Float2(large, 0f).SquaredMagnitude,
+            "Expected representable large squared magnitude to remain finite and correct.");
+        AssertEx.Throws<OverflowException>(
+            () => { _ = new Float2(float.MaxValue, float.MaxValue).SquaredMagnitude; },
+            "Expected unrepresentable squared magnitude to throw OverflowException.");
+    }
+
+    [CoreTest("float vector dot product handles large coordinates safely")]
+    public static void FloatVectorDotProductHandlesLargeCoordinatesSafely()
+    {
+        float large = 1e19f;
+        float expected = large * large;
+
+        AssertEx.Equal(
+            expected,
+            Float2.Dot(new Float2(large, 0f), new Float2(large, 0f)),
+            "Expected representable large dot product to remain finite and correct.");
+        AssertEx.Throws<OverflowException>(
+            () => { _ = Float2.Dot(new Float2(float.MaxValue, 0f), new Float2(2f, 0f)); },
+            "Expected unrepresentable dot product to throw OverflowException.");
+    }
+
+    [CoreTest("float vector subtraction handles large coordinates safely")]
+    public static void FloatVectorSubtractionHandlesLargeCoordinatesSafely()
+    {
+        Float2 difference = new Float2(float.MaxValue, 1f) - new Float2(0f, 1f);
+
+        AssertEx.Equal(float.MaxValue, difference.X, "Expected representable large subtraction to remain finite and correct.");
+        AssertEx.Near(0f, difference.Y, 0f, "Expected representable subtraction Y component.");
+        AssertEx.Throws<OverflowException>(
+            () => { _ = new Float2(float.MaxValue, 0f) - new Float2(-float.MaxValue, 0f); },
+            "Expected unrepresentable subtraction to throw OverflowException.");
+    }
+
+    [CoreTest("float vector normalization remains finite for large coordinates")]
+    public static void FloatVectorNormalizationRemainsFiniteForLargeCoordinates()
+    {
+        Float2 normalized = new Float2(float.MaxValue, float.MaxValue).Normalized;
+
+        AssertEx.False(float.IsNaN(normalized.X) || float.IsInfinity(normalized.X), "Expected normalized X to be finite.");
+        AssertEx.False(float.IsNaN(normalized.Y) || float.IsInfinity(normalized.Y), "Expected normalized Y to be finite.");
+        AssertEx.Near(1f, normalized.SquaredMagnitude, 0.0001f, "Expected a large finite vector to normalize to unit length.");
+    }
+
     [CoreTest("target selection prefers a forward target over a slightly nearer rear target")]
     public static void TargetSelectionPrefersForwardTargetOverSlightlyNearerRearTarget()
     {
@@ -178,6 +230,45 @@ public static class CombatTests
         AssertEx.Near(1.5f, first.FireRateMultiplier, 0.0001f, "Expected fire-rate modifiers to combine.");
         AssertEx.Near(1.155f, first.CriticalMultiplier, 0.0001f, "Expected critical modifiers to combine.");
         AssertEx.Near(1.875f, first.CoinMultiplier, 0.0001f, "Expected coin modifiers to combine.");
+    }
+
+    [CoreTest("upgrade stacks aggregate three additive modifiers independent of order")]
+    public static void UpgradeStacksAggregateThreeAdditiveModifiersIndependentOfOrder()
+    {
+        UpgradeStack first = new UpgradeStack();
+        first.Add(UpgradeStat.Damage, 16777216f, 1f);
+        first.Add(UpgradeStat.Damage, 1f, 1f);
+        first.Add(UpgradeStat.Damage, 1f, 1f);
+
+        UpgradeStack second = new UpgradeStack();
+        second.Add(UpgradeStat.Damage, 1f, 1f);
+        second.Add(UpgradeStat.Damage, 1f, 1f);
+        second.Add(UpgradeStat.Damage, 16777216f, 1f);
+
+        AssertEx.Equal(
+            first.DamageMultiplier,
+            second.DamageMultiplier,
+            "Expected three additive modifiers to produce an identical result in every insertion order.");
+    }
+
+    [CoreTest("upgrade stacks reject unrepresentable aggregate results")]
+    public static void UpgradeStacksRejectUnrepresentableAggregateResults()
+    {
+        UpgradeStack multiplicativeOverflow = new UpgradeStack();
+        multiplicativeOverflow.Add(UpgradeStat.Damage, 0f, float.MaxValue);
+        multiplicativeOverflow.Add(UpgradeStat.Damage, 0f, 2f);
+
+        AssertEx.Throws<OverflowException>(
+            () => { _ = multiplicativeOverflow.DamageMultiplier; },
+            "Expected multiplicative overflow to throw instead of exposing infinity.");
+
+        UpgradeStack additiveOverflow = new UpgradeStack();
+        additiveOverflow.Add(UpgradeStat.Damage, float.MaxValue, 1f);
+        additiveOverflow.Add(UpgradeStat.Damage, float.MaxValue, 1f);
+
+        AssertEx.Throws<OverflowException>(
+            () => { _ = additiveOverflow.DamageMultiplier; },
+            "Expected additive overflow to throw instead of exposing infinity.");
     }
 
     [CoreTest("upgrade stacks reject invalid numeric modifiers")]

@@ -17,32 +17,43 @@ public readonly struct Float2
 
     public float SquaredMagnitude
     {
-        get { return X * X + Y * Y; }
+        get
+        {
+            double result = ((double)X * X) + ((double)Y * Y);
+            return ToFiniteFloat(result);
+        }
     }
 
     public Float2 Normalized
     {
         get
         {
-            float squaredMagnitude = SquaredMagnitude;
-            if (squaredMagnitude == 0f)
+            float scale = Math.Max(Math.Abs(X), Math.Abs(Y));
+            if (scale == 0f)
             {
                 return new Float2(0f, 0f);
             }
 
-            float inverseMagnitude = 1f / (float)Math.Sqrt(squaredMagnitude);
-            return new Float2(X * inverseMagnitude, Y * inverseMagnitude);
+            double scaledX = X / (double)scale;
+            double scaledY = Y / (double)scale;
+            double scaledMagnitude = Math.Sqrt((scaledX * scaledX) + (scaledY * scaledY));
+            return new Float2(
+                ToFiniteFloat(scaledX / scaledMagnitude),
+                ToFiniteFloat(scaledY / scaledMagnitude));
         }
     }
 
     public static Float2 operator -(Float2 left, Float2 right)
     {
-        return new Float2(left.X - right.X, left.Y - right.Y);
+        return new Float2(
+            ToFiniteFloat((double)left.X - right.X),
+            ToFiniteFloat((double)left.Y - right.Y));
     }
 
     public static float Dot(Float2 left, Float2 right)
     {
-        return left.X * right.X + left.Y * right.Y;
+        double result = ((double)left.X * right.X) + ((double)left.Y * right.Y);
+        return ToFiniteFloat(result);
     }
 
     private static void ValidateFinite(float value, string parameterName)
@@ -51,5 +62,15 @@ public readonly struct Float2
         {
             throw new ArgumentOutOfRangeException(parameterName);
         }
+    }
+
+    private static float ToFiniteFloat(double value)
+    {
+        if (double.IsNaN(value) || double.IsInfinity(value) || value > float.MaxValue || value < -float.MaxValue)
+        {
+            throw new OverflowException("Float2 result cannot be represented as a finite float.");
+        }
+
+        return (float)value;
     }
 }
