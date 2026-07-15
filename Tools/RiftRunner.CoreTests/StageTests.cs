@@ -72,6 +72,27 @@ public static class StageTests
         AssertEx.False(result.HasError("branch_does_not_reconnect"), "Expected boss stages to waive branch reconnection requirements.");
     }
 
+    [CoreTest("boss level layout accepts its focused encounter structure")]
+    public static void BossLevelLayoutAcceptsFocusedEncounterStructure()
+    {
+        LevelLayoutSummary bossLayout = new LevelLayoutSummary(
+            StageKind.Boss,
+            1,
+            1,
+            2,
+            0,
+            false,
+            false,
+            false,
+            false,
+            true);
+
+        LevelValidationResult result = LevelLayoutValidator.Validate(bossLayout);
+
+        AssertEx.True(result.IsValid, "Expected a boss stage with its checkpoint, encounters, and exit to pass validation.");
+        AssertEx.Equal(0, result.ErrorCodes.Count, "Expected a valid boss stage to have no error codes.");
+    }
+
     [CoreTest("stage progress blocks exits until every configured encounter is completed")]
     public static void StageProgressBlocksExitUntilEveryConfiguredEncounterIsCompleted()
     {

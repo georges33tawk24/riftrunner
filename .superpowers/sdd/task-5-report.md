@@ -38,3 +38,18 @@ All implementation files are pure C# 9 and use no Unity APIs, filesystem access,
 ## Concerns
 
 The offline `dotnet` run emitted the environment-level `CSSM_ModuleLoad()` warning, but the process completed successfully with all 52 tests passing. Pre-existing generated `Tools/RiftRunner.CoreTests/bin/` and `obj/` directories remain unmodified and uncommitted.
+
+## Review follow-up verification
+
+Command:
+
+```bash
+dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
+```
+
+Output:
+
+```text
+PASS boss level layout accepts its focused encounter structure
+53 passed, 0 failed
+```
