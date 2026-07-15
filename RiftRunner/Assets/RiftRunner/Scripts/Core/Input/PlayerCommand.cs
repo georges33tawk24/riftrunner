@@ -1,3 +1,5 @@
+using System;
+
 public readonly struct PlayerCommand
 {
     public PlayerCommand(
@@ -7,7 +9,12 @@ public readonly struct PlayerCommand
         bool fireHeld,
         bool dashPressed)
     {
-        Move = move;
+        if (float.IsNaN(move) || float.IsInfinity(move))
+        {
+            throw new ArgumentOutOfRangeException(nameof(move));
+        }
+
+        Move = Math.Clamp(move, -1f, 1f);
         JumpPressed = jumpPressed;
         JumpHeld = jumpHeld;
         FireHeld = fireHeld;

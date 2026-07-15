@@ -14,6 +14,29 @@ public static class InputAndMovementTests
         AssertEx.Near(-1f, input.Consume().Move, 0.0001f, "Expected movement to clamp to -1.");
     }
 
+    [CoreTest("input buffer rejects NaN movement")]
+    public static void InputBufferRejectsNaNMovement()
+    {
+        PlayerInputBuffer input = new PlayerInputBuffer();
+
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => input.SetMove(float.NaN),
+            "Expected input buffer to reject NaN movement.");
+    }
+
+    [CoreTest("input buffer rejects infinite movement")]
+    public static void InputBufferRejectsInfiniteMovement()
+    {
+        PlayerInputBuffer input = new PlayerInputBuffer();
+
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => input.SetMove(float.PositiveInfinity),
+            "Expected input buffer to reject positive infinite movement.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => input.SetMove(float.NegativeInfinity),
+            "Expected input buffer to reject negative infinite movement.");
+    }
+
     [CoreTest("input buffer consumes one-shot presses and retains held inputs")]
     public static void InputBufferConsumesOneShotPressesAndRetainsHeldInputs()
     {
@@ -38,6 +61,30 @@ public static class InputAndMovementTests
         AssertEx.True(second.FireHeld, "Expected held fire to remain true.");
     }
 
+    [CoreTest("player command clamps finite movement")]
+    public static void PlayerCommandClampsFiniteMovement()
+    {
+        PlayerCommand positive = CreatePlayerCommand(2f);
+        PlayerCommand negative = CreatePlayerCommand(-2f);
+
+        AssertEx.Near(1f, positive.Move, 0.0001f, "Expected player command to clamp movement to 1.");
+        AssertEx.Near(-1f, negative.Move, 0.0001f, "Expected player command to clamp movement to -1.");
+    }
+
+    [CoreTest("player command rejects non-finite movement")]
+    public static void PlayerCommandRejectsNonFiniteMovement()
+    {
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => CreatePlayerCommand(float.NaN),
+            "Expected player command to reject NaN movement.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => CreatePlayerCommand(float.PositiveInfinity),
+            "Expected player command to reject positive infinite movement.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => CreatePlayerCommand(float.NegativeInfinity),
+            "Expected player command to reject negative infinite movement.");
+    }
+
     [CoreTest("jump window consumes one buffered jump inside coyote time")]
     public static void JumpWindowConsumesOneBufferedJumpInsideCoyoteTime()
     {
@@ -59,6 +106,65 @@ public static class InputAndMovementTests
         jumpWindow.Tick(0.12f);
 
         AssertEx.False(jumpWindow.TryConsumeJump(), "Expected jump to fail after coyote and input-buffer windows expire.");
+    }
+
+    [CoreTest("jump window rejects nonpositive durations")]
+    public static void JumpWindowRejectsNonpositiveDurations()
+    {
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(0f, 0.12f),
+            "Expected jump window to reject zero coyote duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(-0.01f, 0.12f),
+            "Expected jump window to reject negative coyote duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(0.12f, 0f),
+            "Expected jump window to reject zero input-buffer duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(0.12f, -0.01f),
+            "Expected jump window to reject negative input-buffer duration.");
+    }
+
+    [CoreTest("jump window rejects non-finite durations")]
+    public static void JumpWindowRejectsNonFiniteDurations()
+    {
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(float.NaN, 0.12f),
+            "Expected jump window to reject NaN coyote duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(float.PositiveInfinity, 0.12f),
+            "Expected jump window to reject positive infinite coyote duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(float.NegativeInfinity, 0.12f),
+            "Expected jump window to reject negative infinite coyote duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(0.12f, float.NaN),
+            "Expected jump window to reject NaN input-buffer duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(0.12f, float.PositiveInfinity),
+            "Expected jump window to reject positive infinite input-buffer duration.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => new JumpWindow(0.12f, float.NegativeInfinity),
+            "Expected jump window to reject negative infinite input-buffer duration.");
+    }
+
+    [CoreTest("jump window rejects invalid tick delta")]
+    public static void JumpWindowRejectsInvalidTickDelta()
+    {
+        JumpWindow jumpWindow = new JumpWindow(0.12f, 0.12f);
+
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => jumpWindow.Tick(float.NaN),
+            "Expected jump window to reject NaN delta time.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => jumpWindow.Tick(float.PositiveInfinity),
+            "Expected jump window to reject positive infinite delta time.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => jumpWindow.Tick(float.NegativeInfinity),
+            "Expected jump window to reject negative infinite delta time.");
+        AssertEx.Throws<ArgumentOutOfRangeException>(
+            () => jumpWindow.Tick(-0.01f),
+            "Expected jump window to reject negative delta time.");
     }
 
     [CoreTest("dash waits for its cooldown before restarting")]
@@ -91,5 +197,15 @@ public static class InputAndMovementTests
         AssertEx.Throws<ArgumentOutOfRangeException>(
             () => new DashTimer(0.2f, 0f),
             "Expected dash timer to reject a zero cooldown duration.");
+    }
+
+    private static PlayerCommand CreatePlayerCommand(float move)
+    {
+        return new PlayerCommand(
+            move,
+            jumpPressed: false,
+            jumpHeld: false,
+            fireHeld: false,
+            dashPressed: false);
     }
 }

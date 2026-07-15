@@ -9,15 +9,8 @@ public sealed class JumpWindow
 
     public JumpWindow(float coyoteDuration, float inputBufferDuration)
     {
-        if (coyoteDuration < 0f || float.IsNaN(coyoteDuration))
-        {
-            throw new ArgumentOutOfRangeException(nameof(coyoteDuration));
-        }
-
-        if (inputBufferDuration < 0f || float.IsNaN(inputBufferDuration))
-        {
-            throw new ArgumentOutOfRangeException(nameof(inputBufferDuration));
-        }
+        ValidateDuration(coyoteDuration, nameof(coyoteDuration));
+        ValidateDuration(inputBufferDuration, nameof(inputBufferDuration));
 
         this.coyoteDuration = coyoteDuration;
         this.inputBufferDuration = inputBufferDuration;
@@ -47,12 +40,20 @@ public sealed class JumpWindow
 
     public void Tick(float deltaTime)
     {
-        if (deltaTime < 0f || float.IsNaN(deltaTime))
+        if (deltaTime < 0f || float.IsNaN(deltaTime) || float.IsInfinity(deltaTime))
         {
             throw new ArgumentOutOfRangeException(nameof(deltaTime));
         }
 
         coyoteRemaining = Math.Max(0f, coyoteRemaining - deltaTime);
         inputBufferRemaining = Math.Max(0f, inputBufferRemaining - deltaTime);
+    }
+
+    private static void ValidateDuration(float duration, string parameterName)
+    {
+        if (duration <= 0f || float.IsNaN(duration) || float.IsInfinity(duration))
+        {
+            throw new ArgumentOutOfRangeException(parameterName);
+        }
     }
 }

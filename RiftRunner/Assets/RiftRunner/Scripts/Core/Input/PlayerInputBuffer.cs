@@ -10,6 +10,11 @@ public sealed class PlayerInputBuffer
 
     public void SetMove(float value)
     {
+        if (float.IsNaN(value) || float.IsInfinity(value))
+        {
+            throw new ArgumentOutOfRangeException(nameof(value));
+        }
+
         move = Math.Clamp(value, -1f, 1f);
     }
 
