@@ -2,9 +2,9 @@
 
 ## Product Goal
 
-Build a polished, replayable landscape action-platformer for Android and iOS. The first release proves that movement, shooting, short levels, upgrades, and boss combat are enjoyable before adding multiple realities or live-service complexity.
+Build a polished, replayable landscape action-platformer for Android and iOS. The first release proves that movement, shooting, substantial handcrafted levels, upgrades, and boss combat are enjoyable before adding more realities or live-service complexity.
 
-The player is a sci-fi courier pulled through a damaged portal. To return home, the courier must recover portal cores from hostile realities. The launch world uses the cohesive cartoon sci-fi character, alien, robot, and UI assets already supplied. The pixel-art cyberpunk reality is intentionally deferred until it has a matching pixel hero, enemies, and boss.
+The player is a sci-fi courier pulled through a damaged portal. To return home, the courier must recover portal cores from hostile realities. The launch world is a pixel-art cyberpunk market reality invaded by the same smooth-rendered aliens and robots that damaged the courier's portal. The courier, invaders, and suit UI remain visibly smooth while the native environment is pixel-rendered; portal glitches, scan lines, and short transition effects make this contrast an intentional story device rather than an accidental asset mismatch.
 
 Working title: **Rift Runner: Lost Render**.
 
@@ -12,14 +12,14 @@ Working title: **Rift Runner: Lost Render**.
 
 - Audience: mobile players who enjoy accessible action, character progression, short sessions, and completion goals.
 - Orientation: landscape, designed around 16:9 while respecting safe areas and wider devices.
-- Session target: 3–6 minutes per stage and 10–15 minutes for a typical multi-stage play session.
+- Session target: 6–10 minutes for a normal-stage first clear, 8–12 minutes for the boss stage including its approach, and 15–25 minutes for a typical multi-stage play session.
 - Feel: responsive, forgiving, energetic, and readable on a phone screen.
 - MVP success: testers willingly replay stages, understand controls without explanation, and can distinguish attacks and hazards during busy encounters.
 
 ## Core Loop
 
 1. Choose a stage from the current world map.
-2. Traverse a short platforming route and defeat enemy encounters.
+2. Traverse a substantial platforming route, explore optional branches, and defeat enemy encounters.
 3. Collect coins, energy shards, and temporary upgrade choices.
 4. Reach the exit or defeat the boss.
 5. Receive rewards, improve equipment, and unlock the next stage.
@@ -32,7 +32,8 @@ Failure returns the player to the stage-select screen with collected soft curren
 ### Playable Content
 
 - One playable courier using the supplied character sprite pack.
-- One cartoon sci-fi world containing five normal stages and one boss stage.
+- One pixel-art cyberpunk market reality containing five normal stages and one boss stage.
+- The complete supplied environment set: 100 terrain tiles, five-layer day and night backgrounds, illumination overlay, lamps, signboards, terrace props, vending machines, and animated card/money objects.
 - Five alien enemy archetypes from the supplied alien pack:
   - flying shooter;
   - ground chaser;
@@ -47,7 +48,8 @@ Failure returns the player to the stage-select screen with collected soft curren
 
 ### Explicitly Deferred
 
-- Pixel-art cyberpunk world and cross-style transformation.
+- Additional reality styles beyond the cyberpunk market launch world.
+- A gameplay-changing cross-style transformation; launch rendering differences are presentation only.
 - Additional playable heroes.
 - Multiplayer, PvP, clans, chat, and server-authoritative features.
 - Cloud save, achievements, leaderboards, ads, in-app purchases, and a season pass.
@@ -70,11 +72,30 @@ The game uses the supplied mobile-control assets, tinted cyan/purple and rendere
 
 Touch targets remain at least 48 logical points and are inset from screen edges and device cutouts. Control positions and opacity are configurable in settings.
 
+## World Art Direction
+
+The cyberpunk environment is native to the launch reality and is rendered with a pixel-perfect camera, point-filtered 32×32 terrain tiles, and five-layer parallax backgrounds. Day, dusk, and night palettes are created from the supplied day/night layers and illumination overlay. Smooth-rendered characters use their original animation frames, while portal entry, checkpoints, damage transitions, and exits briefly pixelate or split their silhouettes into colored channels. The smooth sci-fi HUD is the courier's suit display and therefore remains visually separate from the world.
+
+Terrain silhouettes must read clearly before decoration. Functional tile layers contain ground, one-way platforms, walls, hazards, and arena gates. Non-colliding detail layers add edges, roof trim, pipes, signs, lamps, terraces, vending machines, cables, foreground occlusion, and controlled visual wear. Props must establish landmarks and guide movement; they are not scattered uniformly. Every supplied environment category appears in the launch world, but no stage is required to use every prop variant.
+
 ## Stage and Encounter Design
 
-Stages are hand-authored from reusable room segments. Each stage contains traversal, two or three combat encounters, one optional reward route, and a clear exit. Falling into a pit or touching a lethal hazard returns the player to the nearest checkpoint with health damage instead of causing an instant restart.
+Stages are handcrafted from reusable room segments but assembled into distinct authored routes. A normal stage contains 220–320 tiles of critical-path traversal, three checkpoints including the start, four to six combat encounters, at least two traversal set pieces, one optional reward route, one hidden portal-fragment route, and a clear exit. The target is 6–10 minutes on a careful first clear and 3–6 minutes for an upgraded replay. No normal stage may be completable in 40 seconds using the abilities available when it first unlocks.
 
-Combat arenas temporarily lock their exits. Enemy waves are short and telegraphed. A stage introduces at most one new hazard or enemy behavior. The boss uses three readable attacks and gains a faster combined pattern below 40% health.
+Critical-path rooms alternate traversal, combat, recovery, and discovery so the level does not feel like one long corridor. Optional branches reconnect to the main route and take 30–90 seconds. Checkpoints are placed after meaningful progress, never immediately before every encounter. Falling into a pit or touching a lethal hazard returns the player to the nearest checkpoint with health damage instead of causing an instant restart.
+
+Combat arenas temporarily lock their exits. Enemy waves are short and telegraphed, active enemy counts stay within the mobile performance budget, and arena geometry always provides room to evade. A stage introduces at most one new hazard and one new enemy behavior, then recombines earlier lessons. The robot boss uses three readable attacks and gains a faster combined pattern below 40% health.
+
+### Launch Stage Blueprint
+
+1. **Breach Alley — 6–8 minutes:** portal-arrival tutorial through a daylit market edge, two simple alien introductions, rooftop detour, three checkpoints, four encounters, and a hidden fragment behind the first wall-slide route.
+2. **Neon Bazaar — 7–9 minutes:** denser vertical market at dusk, five encounters across street and terrace elevations, signboard landmarks, a vending-machine reward room, and the first leaping attacker.
+3. **Transit Spine — 7–10 minutes:** long horizontal-to-vertical route using lifts, narrow maintenance shafts, moving platforms, five encounters, and a jetpack unlock sequence followed by a safe jetpack tutorial chamber.
+4. **Flooded Undercity — 8–10 minutes:** night route with electrified floor cycles, alternate high and low paths, six encounters, lighting-based warnings, and an optional elite arena with a large currency cache.
+5. **Rift Foundry — 8–10 minutes:** the most demanding normal stage, combining wall movement, jetpack gaps, arena gates, all alien archetypes, six encounters, three checkpoints, and two branches that reconnect before the exit portal.
+6. **Core Citadel — 8–12 minutes:** a three-to-four-minute guarded approach with two encounters and one checkpoint, followed by a multi-pattern robot boss arena lasting approximately three to five minutes on a first clear.
+
+Each normal stage uses a different route silhouette and dominant landmark. A level-layout validator checks required checkpoints, encounter counts, branches, fragment placement, estimated route length, reachable exit, and accidental shortcut paths before a scene is accepted.
 
 Stage ratings use three goals:
 
@@ -120,7 +141,7 @@ Additional short effects are required for jump, land, dash, player damage, enemy
 
 ## Technical Architecture
 
-Local development and Mac test builds use the installed Unity 2021.3.3f1 editor and a compatibility-safe C# API subset. Before final Android/iOS builds, the project will be upgraded once to Unity 6.3 LTS on the publishing computer and reverified there. Systems communicate through small public interfaces and events rather than scene-wide object searches.
+Source development targets Unity 2021.3.3f1 and a compatibility-safe C# API subset. This Mac does not currently contain a runnable Unity editor, so compilation, scene-generation, and play-mode validation occur when the project is opened on the Unity-equipped publishing computer. If that computer uses Unity 6.3 LTS, it performs the project upgrade once and the upgraded project becomes the sole version used for final Android/iOS verification. Systems communicate through small public interfaces and events rather than scene-wide object searches.
 
 ### Runtime Components
 
@@ -140,7 +161,7 @@ Local development and Mac test builds use the installed Unity 2021.3.3f1 editor 
 
 Static tuning lives in ScriptableObject assets for weapons, upgrades, enemies, stages, and rewards. Runtime systems create session state from those definitions. Gameplay events update the HUD and analytics interface. Only the progression service can change persistent player data, and it requests a save after meaningful changes.
 
-Scenes contain composition and presentation, while reusable behavior lives in prefabs and focused scripts. A persistent bootstrap scene loads menu and gameplay scenes additively or through controlled transitions.
+Scenes contain composition and presentation, while reusable behavior lives in prefabs and focused scripts. A persistent bootstrap scene loads menu and gameplay scenes additively or through controlled transitions. Because the local Mac does not currently have a runnable Unity editor, deterministic editor tooling imports source assets, configures sprites and tile palettes, and generates the six authored scenes from version-controlled layout definitions when the project is opened on the publishing computer. Generated scenes remain editable and are validated before mobile builds.
 
 ## Asset Organization
 
@@ -152,17 +173,21 @@ Assets/RiftRunner/
   Art/Enemies
   Art/Bosses
   Art/Environments
+  Art/Environments/Tiles
+  Art/Environments/Backgrounds
+  Art/Environments/Props
   Art/UI
   Audio/Music
   Audio/SFX
   Data
+  Data/Levels
   Prefabs
   Scenes
   Scripts
   Tests
 ```
 
-PNG frame sequences are the default animation source for the MVP. Spine runtimes are not required initially, which reduces dependency and licensing risk. Sprite import settings, pivots, pixels-per-unit, filtering, and compression are standardized per asset category.
+PNG frame sequences are the default animation source for the MVP. Spine runtimes are not required initially, which reduces dependency and licensing risk. Sprite import settings, pivots, pixels-per-unit, filtering, and compression are standardized per asset category. Pixel environment textures use point filtering, no mipmaps, and a fixed 32-pixels-per-unit grid; smooth character and UI textures use category-specific filtering without changing gameplay scale.
 
 ## Reliability and Error Handling
 
@@ -188,10 +213,12 @@ PNG frame sequences are the default animation source for the MVP. Spine runtimes
 
 - Edit-mode tests for damage, health, currency, unlocks, stage ratings, daily objective selection, save migration, and corrupted-save recovery.
 - Play-mode tests for scene flow, checkpoint respawn, encounter completion, victory/defeat transitions, and touch-command routing.
+- Editor tests for asset import rules, level-layout validation, tile collision assignments, checkpoint order, branch reconnection, and all six generated scenes.
 
 ### Manual Validation
 
 - Keyboard/gamepad editor pass for every stage.
+- Timed first-clear and optimized-route passes confirming normal stages meet their 6–10 minute first-clear target and cannot be completed in 40 seconds with unlock-appropriate abilities.
 - Android and iOS device passes for controls, safe areas, pause/resume, audio, heat, memory, and frame rate.
 - First-time-user test without verbal instructions.
 - Repeated progression test from fresh save through boss completion.
