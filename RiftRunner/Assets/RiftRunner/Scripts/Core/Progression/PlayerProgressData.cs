@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Progression
+{
 public sealed class PlayerProgressData
 {
     public const int CurrentSchemaVersion = 1;
@@ -70,4 +72,5 @@ public sealed class PlayerProgressData
         Array.Copy(values, copy, values.Length);
         return copy;
     }
+}
 }

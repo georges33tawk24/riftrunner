@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Enemies
+{
 public enum EnemyState
 {
     Idle,
@@ -158,4 +160,5 @@ public sealed class EnemyBrain
             throw new ArgumentOutOfRangeException(parameterName);
         }
     }
+}
 }

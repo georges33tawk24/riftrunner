@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Movement
+{
 public sealed class JumpWindow
 {
     private readonly float coyoteDuration;
@@ -56,4 +58,5 @@ public sealed class JumpWindow
             throw new ArgumentOutOfRangeException(parameterName);
         }
     }
+}
 }

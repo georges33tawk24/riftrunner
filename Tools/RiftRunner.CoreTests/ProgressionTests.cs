@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RiftRunner.Progression;
 
 public static class ProgressionTests
 {

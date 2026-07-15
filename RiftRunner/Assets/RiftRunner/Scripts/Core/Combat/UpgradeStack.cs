@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace RiftRunner.Combat
+{
 public enum UpgradeStat
 {
     Damage,
@@ -118,4 +120,5 @@ public sealed class UpgradeStack
             values.Insert(index, value);
         }
     }
+}
 }

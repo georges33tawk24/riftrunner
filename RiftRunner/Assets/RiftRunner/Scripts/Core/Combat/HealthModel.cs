@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Combat
+{
 public sealed class HealthModel
 {
     private readonly float invulnerabilityDuration;
@@ -86,4 +88,5 @@ public sealed class HealthModel
             throw new ArgumentOutOfRangeException(parameterName);
         }
     }
+}
 }

@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Enemies
+{
 public enum BossPhase
 {
     PhaseOne,
@@ -33,4 +35,5 @@ public sealed class BossPhaseModel
             Phase = nextPhase;
         }
     }
+}
 }

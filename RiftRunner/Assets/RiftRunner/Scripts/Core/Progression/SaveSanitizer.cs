@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Progression
+{
 public static class SaveSanitizer
 {
     public static PlayerProgressData Sanitize(PlayerProgressData source)
@@ -71,4 +73,5 @@ public static class SaveSanitizer
 
         return value > maximum ? maximum : value;
     }
+}
 }

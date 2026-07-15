@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace RiftRunner.Stage
+{
 public static class LevelLayoutValidator
 {
     public const int MinimumNormalRouteTileCount = 220;
@@ -71,4 +73,5 @@ public static class LevelLayoutValidator
             errorCodes.Add("branch_does_not_reconnect");
         }
     }
+}
 }

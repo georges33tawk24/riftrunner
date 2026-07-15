@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Progression
+{
 public sealed class ProgressionService
 {
     private readonly PlayerProgressData data;
@@ -115,4 +117,5 @@ public sealed class ProgressionService
         data.HammerUnlocked = true;
     }
 
+}
 }

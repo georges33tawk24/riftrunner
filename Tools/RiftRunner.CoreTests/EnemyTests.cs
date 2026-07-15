@@ -1,4 +1,5 @@
 using System;
+using RiftRunner.Enemies;
 
 public static class EnemyTests
 {

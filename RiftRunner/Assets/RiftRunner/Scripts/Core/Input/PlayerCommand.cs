@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Input
+{
 public readonly struct PlayerCommand
 {
     public PlayerCommand(
@@ -30,4 +32,5 @@ public readonly struct PlayerCommand
     public bool FireHeld { get; }
 
     public bool DashPressed { get; }
+}
 }

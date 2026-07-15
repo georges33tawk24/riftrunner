@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace RiftRunner.Combat
+{
 public static class TargetSelector
 {
     public static TargetCandidate Select(
@@ -48,7 +50,8 @@ public static class TargetSelector
             double facingDot = (forward.X * offsetX) + (forward.Y * offsetY);
             double rearPenalty = facingDot < 0d ? rangeSquared : 0d;
             double score = distanceSquared + rearPenalty;
-            if (score < bestScore)
+            if (score < bestScore ||
+                (score == bestScore && string.CompareOrdinal(candidate.Id, selected.Id) < 0))
             {
                 bestScore = score;
                 selected = candidate;
@@ -57,4 +60,5 @@ public static class TargetSelector
 
         return selected;
     }
+}
 }

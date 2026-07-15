@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
+namespace RiftRunner.Progression
+{
 public enum DailyObjectiveKind
 {
     CompleteStage,
@@ -173,4 +175,5 @@ internal static class ProgressionValidation
             DateTimeStyles.None,
             out parsedDate);
     }
+}
 }

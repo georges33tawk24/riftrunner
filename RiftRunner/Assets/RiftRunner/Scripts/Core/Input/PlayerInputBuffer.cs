@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Input
+{
 public sealed class PlayerInputBuffer
 {
     private float move;
@@ -51,4 +53,5 @@ public sealed class PlayerInputBuffer
         dashPressed = false;
         return command;
     }
+}
 }

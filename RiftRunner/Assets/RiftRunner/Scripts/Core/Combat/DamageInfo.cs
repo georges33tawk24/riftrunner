@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Combat
+{
 public enum DamageKind
 {
     Kinetic,
@@ -28,4 +30,5 @@ public readonly struct DamageInfo
     public float Amount { get; }
 
     public DamageKind Kind { get; }
+}
 }

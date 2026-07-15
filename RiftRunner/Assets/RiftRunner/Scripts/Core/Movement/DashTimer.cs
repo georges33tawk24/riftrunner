@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Movement
+{
 public sealed class DashTimer
 {
     private readonly float dashDuration;
@@ -30,7 +32,7 @@ public sealed class DashTimer
 
     public bool CanDash
     {
-        get { return cooldownRemaining <= 0f; }
+        get { return !IsDashing && cooldownRemaining <= 0f; }
     }
 
     public bool TryStart()
@@ -55,4 +57,5 @@ public sealed class DashTimer
         dashRemaining = Math.Max(0f, dashRemaining - deltaTime);
         cooldownRemaining = Math.Max(0f, cooldownRemaining - deltaTime);
     }
+}
 }

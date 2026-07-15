@@ -1,4 +1,3 @@
-CSSM_ModuleLoad(): One or more parameters passed to a function were not valid.
 PASS Near rejects finite compared with NaN
 PASS Near rejects NaN compared with finite
 PASS Near rejects NaN tolerances
@@ -13,6 +12,8 @@ PASS health and damage reject invalid numeric inputs
 PASS health clamps lethal damage at zero
 PASS health healing clamps at maximum
 PASS health ignores damage during invulnerability
+PASS target selection equal-score ties choose ordinal-smallest id from ascending input
+PASS target selection equal-score ties choose ordinal-smallest id from descending input
 PASS target selection prefers a forward target over a slightly nearer rear target
 PASS target selection rejects invalid dead and out-of-range candidates
 PASS target selection rejects invalid numeric inputs
@@ -30,6 +31,7 @@ PASS enemy death is permanent
 PASS enemy enters pursuit when it observes a target inside detection range
 PASS enemy hit interrupts attack and resumes from a fresh observation
 PASS enemy starts an attack only after observing a target inside attack range
+PASS dash cannot restart while a longer current dash remains active
 PASS dash timer rejects invalid durations
 PASS dash waits for its cooldown before restarting
 PASS input buffer clamps horizontal movement
@@ -49,6 +51,7 @@ PASS progression owns weapon upgrades and hammer unlocks
 PASS progression retains best ratings and unlocks stages sequentially through six
 PASS save sanitization repairs corrupt version one data without losing valid unlocks
 PASS stage ratings count completion health and fragment goals
+PASS core types use their subsystem namespaces
 PASS project version is pinned
 PASS boss level layout accepts its focused encounter structure
 PASS boss level layout waives normal content floors but keeps universal exit rules
@@ -58,4 +61,4 @@ PASS stage progress blocks exits until every configured encounter is completed
 PASS stage progress respawns at the latest authored checkpoint
 PASS stage progress validates checkpoint encounter and fragment identifiers
 PASS stage progress validates public construction and terminal transitions
-59 passed, 0 failed
+63 passed, 0 failed

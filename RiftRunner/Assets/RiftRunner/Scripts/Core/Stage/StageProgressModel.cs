@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 
+namespace RiftRunner.Stage
+{
 public sealed class StageProgressModel
 {
     private readonly List<string> checkpointIds;
@@ -192,4 +194,5 @@ public sealed class StageProgressModel
             throw new InvalidOperationException("Stage progress cannot change after a terminal transition.");
         }
     }
+}
 }

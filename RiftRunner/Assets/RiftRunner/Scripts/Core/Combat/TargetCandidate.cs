@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Combat
+{
 public sealed class TargetCandidate
 {
     public TargetCandidate(string id, Float2 position, bool isTargetable, bool isAlive)
@@ -22,4 +24,5 @@ public sealed class TargetCandidate
     public bool IsTargetable { get; }
 
     public bool IsAlive { get; }
+}
 }

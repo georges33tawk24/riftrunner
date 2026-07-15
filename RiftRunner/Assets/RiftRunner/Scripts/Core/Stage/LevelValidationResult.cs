@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
+namespace RiftRunner.Stage
+{
 public sealed class LevelValidationResult
 {
     private readonly ReadOnlyCollection<string> errorCodes;
@@ -61,4 +63,5 @@ public sealed class LevelValidationResult
 
         return false;
     }
+}
 }

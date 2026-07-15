@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RiftRunner.Combat;
 
 public static class CombatTests
 {
@@ -187,6 +188,36 @@ public static class CombatTests
             });
 
         AssertEx.Equal<TargetCandidate>(null, selected, "Expected invalid, dead, and out-of-range candidates to be rejected.");
+    }
+
+    [CoreTest("target selection equal-score ties choose ordinal-smallest id from ascending input")]
+    public static void TargetSelectionEqualScoreTiesChooseOrdinalSmallestIdFromAscendingInput()
+    {
+        TargetCandidate alpha = new TargetCandidate("alpha", new Float2(3f, 4f), true, true);
+        TargetCandidate zeta = new TargetCandidate("zeta", new Float2(3f, -4f), true, true);
+
+        TargetCandidate selected = TargetSelector.Select(
+            new Float2(0f, 0f),
+            new Float2(1f, 0f),
+            10f,
+            new List<TargetCandidate> { alpha, zeta });
+
+        AssertEx.Equal("alpha", selected.Id, "Expected equal scores to choose the ordinal-smallest target id.");
+    }
+
+    [CoreTest("target selection equal-score ties choose ordinal-smallest id from descending input")]
+    public static void TargetSelectionEqualScoreTiesChooseOrdinalSmallestIdFromDescendingInput()
+    {
+        TargetCandidate alpha = new TargetCandidate("alpha", new Float2(3f, 4f), true, true);
+        TargetCandidate zeta = new TargetCandidate("zeta", new Float2(3f, -4f), true, true);
+
+        TargetCandidate selected = TargetSelector.Select(
+            new Float2(0f, 0f),
+            new Float2(1f, 0f),
+            10f,
+            new List<TargetCandidate> { zeta, alpha });
+
+        AssertEx.Equal("alpha", selected.Id, "Expected equal scores to ignore caller order and choose the ordinal-smallest target id.");
     }
 
     [CoreTest("target selection rejects invalid numeric inputs")]

@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Stage
+{
 public enum StageKind
 {
     Normal,
@@ -60,4 +62,5 @@ public sealed class LevelLayoutSummary
             throw new ArgumentOutOfRangeException(parameterName);
         }
     }
+}
 }

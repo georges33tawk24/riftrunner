@@ -8,7 +8,20 @@ From the repository root, run:
 dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
 ```
 
-The dependency-free test runner validates the editor-independent gameplay core. A successful foundation run reports `59 passed, 0 failed`.
+The dependency-free test runner validates the editor-independent gameplay core. A successful foundation run reports `63 passed, 0 failed`.
+
+## Core API namespaces
+
+Core APIs are organized by subsystem and are not available from the global namespace:
+
+- `RiftRunner.Input`
+- `RiftRunner.Movement`
+- `RiftRunner.Combat`
+- `RiftRunner.Enemies`
+- `RiftRunner.Stage`
+- `RiftRunner.Progression`
+
+Unity adapters should import the namespaces for the subsystems they consume.
 
 ## Open on the Unity publishing computer
 
@@ -16,4 +29,4 @@ The Unity project is the repository's `RiftRunner/` directory. Source developmen
 
 Open `RiftRunner/` in the Unity editor on the publishing computer. If that computer uses Unity `6.3 LTS`, Unity is expected to offer a one-time project upgrade. Commit or copy the project before accepting it; after the upgrade, use the upgraded project for final Android and iOS verification.
 
-Phase 2 adds Unity adapters and generated scenes around this tested core without changing the existing core APIs.
+Phase 2 adds Unity adapters and generated scenes around these tested subsystem APIs.

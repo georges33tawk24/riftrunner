@@ -1,4 +1,6 @@
 using System;
+using RiftRunner.Input;
+using RiftRunner.Movement;
 
 public static class InputAndMovementTests
 {
@@ -186,6 +188,19 @@ public static class InputAndMovementTests
 
         AssertEx.True(dashTimer.CanDash, "Expected dash to become available after cooldown.");
         AssertEx.True(dashTimer.TryStart(), "Expected dash to restart after cooldown.");
+    }
+
+    [CoreTest("dash cannot restart while a longer current dash remains active")]
+    public static void DashCannotRestartWhileLongerCurrentDashRemainsActive()
+    {
+        DashTimer dashTimer = new DashTimer(0.55f, 0.2f);
+        dashTimer.TryStart();
+
+        dashTimer.Tick(0.2f);
+
+        AssertEx.True(dashTimer.IsDashing, "Expected the original dash to remain active after its shorter cooldown expires.");
+        AssertEx.False(dashTimer.CanDash, "Expected an active dash to remain unavailable even when cooldown is ready.");
+        AssertEx.False(dashTimer.TryStart(), "Expected dash restart to fail while the current dash remains active.");
     }
 
     [CoreTest("dash timer rejects invalid durations")]

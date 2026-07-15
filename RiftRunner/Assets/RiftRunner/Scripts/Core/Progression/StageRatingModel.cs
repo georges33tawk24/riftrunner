@@ -1,3 +1,5 @@
+namespace RiftRunner.Progression
+{
 public static class StageRatingModel
 {
     public static int Calculate(bool completed, bool metHealthGoal, bool collectedFragment)
@@ -20,4 +22,5 @@ public static class StageRatingModel
 
         return rating;
     }
+}
 }

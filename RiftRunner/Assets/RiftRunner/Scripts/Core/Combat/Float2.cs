@@ -1,5 +1,7 @@
 using System;
 
+namespace RiftRunner.Combat
+{
 public readonly struct Float2
 {
     public Float2(float x, float y)
@@ -73,4 +75,5 @@ public readonly struct Float2
 
         return (float)value;
     }
+}
 }

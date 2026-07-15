@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RiftRunner.Stage;
 
 public static class StageTests
 {
