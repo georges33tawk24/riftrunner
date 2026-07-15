@@ -1,0 +1,7 @@
+{
+  "name": "RiftRunner.EditModeTests",
+  "rootNamespace": "RiftRunner.Tests.EditMode",
+  "references": ["RiftRunner.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "includePlatforms": ["Editor"]
+}

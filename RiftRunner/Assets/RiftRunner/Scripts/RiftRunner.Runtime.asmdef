@@ -1,0 +1,5 @@
+{
+  "name": "RiftRunner.Runtime",
+  "rootNamespace": "RiftRunner",
+  "autoReferenced": true
+}
