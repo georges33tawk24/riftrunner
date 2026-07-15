@@ -86,3 +86,38 @@ Result after the fixes: `35 passed, 0 failed`.
 - All upgrade stat properties use the same canonical aggregation implementation.
 - Production code remains C# 9-compatible and free of Unity, filesystem, clock, and random dependencies.
 - The pre-existing `CSSM_ModuleLoad()` host diagnostic and untracked generated `bin/` / `obj/` directories remain the only concerns.
+
+## Final Review Fix: Upgrade Multiplication Underflow
+
+### Root Cause
+
+`UpgradeStack` rejected non-finite and above-maximum aggregate results, but a positive double result below `float.Epsilon` passed validation and rounded to `0f` during conversion. Two valid `float.Epsilon` multipliers reproduced this path.
+
+### RED
+
+Command:
+
+```bash
+dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
+```
+
+Result after adding both tests and before changing production code: `36 passed, 1 failed`.
+
+The three-factor multiplicative permutation coverage passed against the canonical ordering. The underflow regression failed because the aggregate exposed zero instead of throwing `OverflowException`.
+
+### GREEN
+
+Command:
+
+```bash
+dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
+```
+
+Result after adding minimum positive-float representability validation: `37 passed, 0 failed`.
+
+### Final-Fix Changes and Review
+
+- The final aggregate validation now rejects results below `float.Epsilon`, in addition to NaN, infinity, and results above `float.MaxValue`.
+- Regression coverage uses two `float.Epsilon` multipliers and verifies that three nontrivial multipliers produce the same finite result in different insertion orders.
+- Changes are limited to `UpgradeStack.cs`, `CombatTests.cs`, and this report, remain C# 9-compatible, and add no external dependencies.
+- The pre-existing `CSSM_ModuleLoad()` diagnostic and untracked generated `bin/` / `obj/` directories remain the only concerns.

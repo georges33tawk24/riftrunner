@@ -92,9 +92,9 @@ public sealed class UpgradeStack
                 }
 
                 double result = (1d + additiveTotal) * multiplicativeTotal;
-                if (double.IsNaN(result) || double.IsInfinity(result) || result > float.MaxValue)
+                if (double.IsNaN(result) || double.IsInfinity(result) || result > float.MaxValue || result < float.Epsilon)
                 {
-                    throw new OverflowException("Upgrade result cannot be represented as a finite float.");
+                    throw new OverflowException("Upgrade result cannot be represented as a positive finite float.");
                 }
 
                 return (float)result;

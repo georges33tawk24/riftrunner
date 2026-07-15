@@ -251,6 +251,38 @@ public static class CombatTests
             "Expected three additive modifiers to produce an identical result in every insertion order.");
     }
 
+    [CoreTest("upgrade stacks aggregate three multiplicative modifiers independent of order")]
+    public static void UpgradeStacksAggregateThreeMultiplicativeModifiersIndependentOfOrder()
+    {
+        UpgradeStack first = new UpgradeStack();
+        first.Add(UpgradeStat.Damage, 0f, 1.7f);
+        first.Add(UpgradeStat.Damage, 0f, 1.1f);
+        first.Add(UpgradeStat.Damage, 0f, 1.3f);
+
+        UpgradeStack second = new UpgradeStack();
+        second.Add(UpgradeStat.Damage, 0f, 1.3f);
+        second.Add(UpgradeStat.Damage, 0f, 1.7f);
+        second.Add(UpgradeStat.Damage, 0f, 1.1f);
+
+        AssertEx.Equal(
+            first.DamageMultiplier,
+            second.DamageMultiplier,
+            "Expected three nontrivial multipliers to produce an identical result in every insertion order.");
+        AssertEx.Near(2.431f, first.DamageMultiplier, 0.0001f, "Expected all three multipliers to contribute to the aggregate.");
+    }
+
+    [CoreTest("upgrade stacks reject aggregate underflow")]
+    public static void UpgradeStacksRejectAggregateUnderflow()
+    {
+        UpgradeStack upgrades = new UpgradeStack();
+        upgrades.Add(UpgradeStat.Damage, 0f, float.Epsilon);
+        upgrades.Add(UpgradeStat.Damage, 0f, float.Epsilon);
+
+        AssertEx.Throws<OverflowException>(
+            () => { _ = upgrades.DamageMultiplier; },
+            "Expected an unrepresentable positive aggregate to throw instead of exposing zero.");
+    }
+
     [CoreTest("upgrade stacks reject unrepresentable aggregate results")]
     public static void UpgradeStacksRejectUnrepresentableAggregateResults()
     {
