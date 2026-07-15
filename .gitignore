@@ -11,6 +11,7 @@ RiftRunner/[Uu]ser[Ss]ettings/
 RiftRunner/MemoryCaptures/
 *.csproj
 *.sln
+*.suo
 *.user
 *.pidb
 *.booproj
@@ -19,6 +20,7 @@ RiftRunner/MemoryCaptures/
 *.mdb
 *.opendb
 *.VC.db
+.vs/
 artifacts/*.xml
 artifacts/*.log
 Tools/RiftRunner.CoreTests/bin/
