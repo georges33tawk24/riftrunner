@@ -64,7 +64,10 @@ if [ "$require_ugui" = false ]; then
     printf '%s\n' 'Local default mode excludes uGUI adapters: RiftRunner/Assets/RiftRunner/Scripts/Input/TouchActionButton.cs and RiftRunner/Assets/RiftRunner/Scripts/UI/**/*.cs.' >&2
 fi
 
-"$dotnet_command" build "$repository_root/Tools/RiftRunner.UnityCompileCheck/RiftRunner.UnityCompileCheck.csproj" \
-    -p:UnityManagedDirectory="$unity_managed_directory" \
-    -p:RequireUGUI="$require_ugui" \
-    -p:UnityUGUIAssemblyPath="$unity_ugui_assembly_path"
+(
+    cd "$repository_root"
+    "$dotnet_command" build Tools/RiftRunner.UnityCompileCheck/RiftRunner.UnityCompileCheck.csproj \
+        -p:UnityManagedDirectory="$unity_managed_directory" \
+        -p:RequireUGUI="$require_ugui" \
+        -p:UnityUGUIAssemblyPath="$unity_ugui_assembly_path"
+)
