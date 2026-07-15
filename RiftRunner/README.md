@@ -22,6 +22,8 @@ The default command is the local blocking gate for non-uGUI runtime adapters. It
 
 This is a C# compile gate only. It does not validate Unity serialization, scenes, physics execution, or Play Mode. The command fails with the missing assembly paths when the required local Unity WebGL support files are not installed, and it never copies Unity-generated assemblies into the repository.
 
+The script prefers an installed SDK that already includes the `netstandard2.1` reference pack, keeping the check offline. Set `DOTNET_COMMAND` to an alternate `dotnet` executable when that SDK is installed elsewhere.
+
 ## Run the strict uGUI compile gate before publishing
 
 After the publishing computer has imported `com.unity.ugui`, run the strict gate with its `UnityEngine.UI.dll` package assembly:

@@ -11,6 +11,16 @@ repository_root=$(CDPATH= cd -- "$script_directory/.." && pwd)
 unity_managed_directory=${UNITY_WEBGL_MANAGED_DIRECTORY:-/Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed}
 require_ugui=false
 
+if [ -n "${DOTNET_COMMAND:-}" ]; then
+    dotnet_command=$DOTNET_COMMAND
+elif [ -x /usr/local/share/dotnet/dotnet ] && [ -d /usr/local/share/dotnet/packs/NETStandard.Library.Ref/2.1.0 ]; then
+    # Prefer the SDK that already carries the netstandard2.1 reference pack so
+    # the compile gate remains usable without a NuGet download.
+    dotnet_command=/usr/local/share/dotnet/dotnet
+else
+    dotnet_command=$(command -v dotnet)
+fi
+
 if [ "${1:-}" = '--require-ugui' ]; then
     require_ugui=true
     shift
@@ -54,7 +64,7 @@ if [ "$require_ugui" = false ]; then
     printf '%s\n' 'Local default mode excludes uGUI adapters: RiftRunner/Assets/RiftRunner/Scripts/Input/TouchActionButton.cs and RiftRunner/Assets/RiftRunner/Scripts/UI/**/*.cs.' >&2
 fi
 
-dotnet build "$repository_root/Tools/RiftRunner.UnityCompileCheck/RiftRunner.UnityCompileCheck.csproj" \
+"$dotnet_command" build "$repository_root/Tools/RiftRunner.UnityCompileCheck/RiftRunner.UnityCompileCheck.csproj" \
     -p:UnityManagedDirectory="$unity_managed_directory" \
     -p:RequireUGUI="$require_ugui" \
     -p:UnityUGUIAssemblyPath="$unity_ugui_assembly_path"
