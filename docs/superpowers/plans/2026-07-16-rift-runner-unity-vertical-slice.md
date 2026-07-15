@@ -19,6 +19,8 @@
 - Missing optional art/audio must not stop gameplay.
 - All existing 63 core tests remain green.
 - Runtime adapter compile checks must not modify production source.
+- The default mode is the local blocking compile gate for non-uGUI adapters, requires only built-in WebGL engine assemblies, and excludes only `Scripts/Input/TouchActionButton.cs` plus future `Scripts/UI/**/*.cs` paths.
+- The publishing computer must also pass mandatory strict uGUI mode against `UNITY_UGUI_ASSEMBLY` or the default managed-directory `UnityEngine.UI.dll` from `com.unity.ugui`; strict mode validates the excluded uGUI adapters, and `UnityEngine.UIModule.dll` is not a substitute.
 - Unity Editor execution remains a publishing-computer gate and must be documented, never claimed locally.
 
 ---
@@ -28,15 +30,17 @@
 **Files:**
 - Create: Tools/RiftRunner.UnityCompileCheck/RiftRunner.UnityCompileCheck.csproj
 - Create: Tools/RiftRunner.UnityCompileCheck/UnityCompileSmoke.cs
+- Create: Tools/RiftRunner.UnityCompileCheck/UnityUGUICompileSmoke.cs
 - Create: Tools/run-runtime-compile-check.sh
 - Modify: .gitignore
 - Modify: RiftRunner/README.md
 
-**Produces:** A local command that compiles runtime MonoBehaviours against Unity 2021.3 managed assemblies without pretending to run Unity.
+**Produces:** A two-layer command that establishes a built-in-only local runtime baseline and adds a mandatory publishing-computer uGUI package gate without pretending to run Unity.
 
-- [ ] Locate UnityEngine.CoreModule.dll, Physics2DModule.dll, InputLegacyModule.dll, UI.dll, and EventSystem interfaces under /Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed; fail with a clear missing-assembly message.
-- [ ] Create a netstandard2.1 compile-only project that includes Core plus non-Editor Scripts and references those assemblies without copying them.
-- [ ] Run the compile command before adapters exist and capture the clean baseline.
+- [ ] Default mode locates UnityEngine.CoreModule.dll, Physics2DModule.dll, and InputLegacyModule.dll under /Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed; fail with a clear missing-assembly message.
+- [ ] Create a net8.0 compile-only project whose default mode includes Core plus all non-Editor runtime scripts except `Scripts/Input/TouchActionButton.cs` and future `Scripts/UI/**/*.cs` paths, and references built-in assemblies without copying them.
+- [ ] Run default mode before adapters exist and capture the clean local baseline from the repository and an external working directory.
+- [ ] Add `--require-ugui`/`UNITY_UGUI_ASSEMBLY` strict mode that requires the `com.unity.ugui` `UnityEngine.UI.dll`, includes the uGUI/EventSystems smoke and excluded adapter paths, fails clearly when unavailable, and is mandatory on the publishing computer.
 - [ ] Document that this verifies C# references only, not Unity serialization, scenes, physics execution, or Play Mode.
 - [ ] Commit as build: add Unity runtime compile check.
 
@@ -165,8 +169,8 @@
 ## Phase 2 Completion Gate
 
 - Core suite passes with zero failures.
-- Runtime compile check succeeds with zero warnings/errors.
+- Default runtime compile check succeeds locally with zero warnings/errors.
+- Strict uGUI runtime compile check succeeds with zero warnings/errors on the Unity publishing computer before scene generation or publishing claims.
 - Whole-branch review finds no Critical/Important issues.
 - On the Unity-equipped computer: project imports, scene builder succeeds, Edit Mode and Play Mode tests pass, and the generated scene is playable with keyboard and touch.
 - Only after that gate do Phase 3 plans expand to all animations, five aliens, three weapons, upgrades, boss, tile palette, and six production stages.
-

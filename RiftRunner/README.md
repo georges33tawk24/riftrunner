@@ -10,7 +10,7 @@ dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
 
 The dependency-free test runner validates the editor-independent gameplay core. A successful foundation run reports `63 passed, 0 failed`.
 
-## Compile-check Unity runtime adapters
+## Compile-check Unity runtime adapters locally
 
 From any directory, run:
 
@@ -18,9 +18,20 @@ From any directory, run:
 /path/to/repository/Tools/run-runtime-compile-check.sh
 ```
 
-The command compiles the runtime scripts against the Unity `2021.3.3f1` WebGL managed assemblies installed at `/Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed`. It checks C# references only. It does not validate Unity serialization, scenes, physics execution, or Play Mode.
+The default command is the local blocking gate for non-uGUI runtime adapters. It compiles Core plus every non-Editor runtime script, while excluding only `Scripts/Input/TouchActionButton.cs` and the future `Scripts/UI/**/*.cs` paths that require uGUI. It requires only the built-in Unity `2021.3.3f1` WebGL managed assemblies installed at `/Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed` and prints the excluded paths. The exclusion list is intentionally narrow so that another runtime adapter can never be skipped silently.
 
-The command fails with the missing assembly paths when the required local Unity WebGL support files are not installed. It never copies Unity-generated assemblies into the repository.
+This is a C# compile gate only. It does not validate Unity serialization, scenes, physics execution, or Play Mode. The command fails with the missing assembly paths when the required local Unity WebGL support files are not installed, and it never copies Unity-generated assemblies into the repository.
+
+## Run the strict uGUI compile gate before publishing
+
+After the publishing computer has imported `com.unity.ugui`, run the strict gate with its `UnityEngine.UI.dll` package assembly:
+
+```bash
+UNITY_UGUI_ASSEMBLY="/path/to/RiftRunner/Library/ScriptAssemblies/UnityEngine.UI.dll" \
+  /path/to/repository/Tools/run-runtime-compile-check.sh --require-ugui
+```
+
+Strict mode is mandatory on the publishing computer: it requires `UNITY_UGUI_ASSEMBLY` or the default managed-directory `UnityEngine.UI.dll`, then compiles the uGUI/EventSystems smoke source and the excluded uGUI adapter paths in addition to the default runtime set. `UnityEngine.UIModule.dll` is not a substitute for the `UnityEngine.UI.dll` package assembly.
 
 ## Core API namespaces
 
@@ -40,5 +51,7 @@ Unity adapters should import the namespaces for the subsystems they consume.
 The Unity project is the repository's `RiftRunner/` directory. Source development is pinned to Unity `2021.3.3f1` and uses a compatibility-safe C# API subset.
 
 Open `RiftRunner/` in the Unity editor on the publishing computer. If that computer uses Unity `6.3 LTS`, Unity is expected to offer a one-time project upgrade. Commit or copy the project before accepting it; after the upgrade, use the upgraded project for final Android and iOS verification.
+
+After package import, the strict uGUI compile gate above must pass before scene generation, Unity tests, or publishing claims.
 
 Phase 2 adds Unity adapters and generated scenes around these tested subsystem APIs.
