@@ -10,6 +10,18 @@ dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
 
 The dependency-free test runner validates the editor-independent gameplay core. A successful foundation run reports `63 passed, 0 failed`.
 
+## Compile-check Unity runtime adapters
+
+From any directory, run:
+
+```bash
+/path/to/repository/Tools/run-runtime-compile-check.sh
+```
+
+The command compiles the runtime scripts against the Unity `2021.3.3f1` WebGL managed assemblies installed at `/Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed`. It checks C# references only. It does not validate Unity serialization, scenes, physics execution, or Play Mode.
+
+The command fails with the missing assembly paths when the required local Unity WebGL support files are not installed. It never copies Unity-generated assemblies into the repository.
+
 ## Core API namespaces
 
 Core APIs are organized by subsystem and are not available from the global namespace:

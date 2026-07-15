@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <UnityManagedDirectory Condition="'$(UnityManagedDirectory)' == ''">/Applications/Unity/Hub/Editor/2021.3.3f1/PlaybackEngines/WebGLSupport/Managed</UnityManagedDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="UnityCompileSmoke.cs" />
+    <Compile Include="../../RiftRunner/Assets/RiftRunner/Scripts/Core/**/*.cs" />
+    <Compile Include="../../RiftRunner/Assets/RiftRunner/Scripts/**/*.cs"
+             Exclude="../../RiftRunner/Assets/RiftRunner/Scripts/Core/**/*.cs;../../RiftRunner/Assets/RiftRunner/Scripts/Editor/**/*.cs;../../RiftRunner/Assets/RiftRunner/Scripts/**/Editor/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(UnityManagedDirectory)/UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.Physics2DModule">
+      <HintPath>$(UnityManagedDirectory)/UnityEngine.Physics2DModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>$(UnityManagedDirectory)/UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(UnityManagedDirectory)/UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

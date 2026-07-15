@@ -25,3 +25,7 @@ artifacts/*.xml
 artifacts/*.log
 Tools/RiftRunner.CoreTests/bin/
 Tools/RiftRunner.CoreTests/obj/
+!Tools/RiftRunner.UnityCompileCheck/
+!Tools/RiftRunner.UnityCompileCheck/RiftRunner.UnityCompileCheck.csproj
+Tools/RiftRunner.UnityCompileCheck/bin/
+Tools/RiftRunner.UnityCompileCheck/obj/
