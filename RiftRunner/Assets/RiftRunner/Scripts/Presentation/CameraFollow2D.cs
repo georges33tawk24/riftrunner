@@ -15,6 +15,7 @@ public sealed class CameraFollow2D : MonoBehaviour
     [SerializeField] private Vector2 maximumCenter = new Vector2(100f, 20f);
 
     private Vector3 smoothVelocity;
+    private float impulse;
 
     public void Configure(
         Transform configuredTarget,
@@ -83,6 +84,16 @@ public sealed class CameraFollow2D : MonoBehaviour
         smoothVelocity = Vector3.zero;
     }
 
+    public void AddImpulse(float strength)
+    {
+        if (strength < 0f || float.IsNaN(strength) || float.IsInfinity(strength))
+        {
+            throw new ArgumentOutOfRangeException(nameof(strength));
+        }
+
+        impulse = Mathf.Max(impulse, strength);
+    }
+
     private void LateUpdate()
     {
         EnsureConfigured();
@@ -93,6 +104,15 @@ public sealed class CameraFollow2D : MonoBehaviour
             desired,
             ref smoothVelocity,
             smoothTime);
+        if (impulse > 0f)
+        {
+            float time = Time.unscaledTime * 57f;
+            transform.position += new Vector3(
+                Mathf.Sin(time) * impulse,
+                Mathf.Cos(time * 0.83f) * impulse * 0.65f,
+                0f);
+            impulse = Mathf.Max(0f, impulse - Time.unscaledDeltaTime * 1.8f);
+        }
     }
 
     private void EnsureConfigured()

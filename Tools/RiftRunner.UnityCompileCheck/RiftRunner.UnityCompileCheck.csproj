@@ -46,6 +46,10 @@
       <HintPath>$(UnityManagedDirectory)/UnityEngine.JSONSerializeModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(UnityManagedDirectory)/UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.UI" Condition="'$(RequireUGUI)' == 'true'">
       <HintPath>$(UnityUGUIAssemblyPath)</HintPath>
       <Private>false</Private>

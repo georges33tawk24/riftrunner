@@ -101,6 +101,8 @@ public static class VerticalSliceBuilder
         animator.Bind(motor);
         DamageableBehaviour health = player.AddComponent<DamageableBehaviour>();
         health.Configure(100f, 0.35f);
+        HitFlash2D playerFlash = player.AddComponent<HitFlash2D>();
+        playerFlash.Configure(player.GetComponent<SpriteRenderer>(), health);
         TargetingSensor2D sensor = player.AddComponent<TargetingSensor2D>();
         sensor.Configure(player.transform, 11f);
         GameObject muzzle = CreateChild(player.transform, "Muzzle");
@@ -146,6 +148,8 @@ public static class VerticalSliceBuilder
         alien.AddComponent<BoxCollider2D>();
         DamageableBehaviour health = alien.AddComponent<DamageableBehaviour>();
         health.Configure(maximumHealth, 0.12f);
+        HitFlash2D alienFlash = alien.AddComponent<HitFlash2D>();
+        alienFlash.Configure(alien.GetComponent<SpriteRenderer>(), health);
         Targetable2D targetable = alien.AddComponent<Targetable2D>();
         targetable.Configure(stableId, health);
         EnemyAttack2D attack = alien.AddComponent<EnemyAttack2D>();
@@ -200,6 +204,8 @@ public static class VerticalSliceBuilder
         alien.AddComponent<BoxCollider2D>();
         DamageableBehaviour health = alien.AddComponent<DamageableBehaviour>();
         health.Configure(profile.MaximumHealth * tuningScale, 0.12f);
+        HitFlash2D alienFlash = alien.AddComponent<HitFlash2D>();
+        alienFlash.Configure(alien.GetComponent<SpriteRenderer>(), health);
         Targetable2D targetable = alien.AddComponent<Targetable2D>();
         targetable.Configure(stableId, health);
 
@@ -281,6 +287,8 @@ public static class VerticalSliceBuilder
         boss.AddComponent<BoxCollider2D>();
         DamageableBehaviour health = boss.AddComponent<DamageableBehaviour>();
         health.Configure(650f, 0.1f);
+        HitFlash2D bossFlash = boss.AddComponent<HitFlash2D>();
+        bossFlash.Configure(boss.GetComponent<SpriteRenderer>(), health);
         Targetable2D targetable = boss.AddComponent<Targetable2D>();
         targetable.Configure(stableId, health);
         SpriteSequenceAnimator animator = boss.AddComponent<SpriteSequenceAnimator>();
@@ -376,7 +384,7 @@ public static class VerticalSliceBuilder
         blaster.ConfigureTuning(12f, 4.5f, 19f, 2.2f, 10);
     }
 
-    internal static void CreateCamera(Transform parent, PlayerBundle player, float maximumX)
+    internal static CameraFollow2D CreateCamera(Transform parent, PlayerBundle player, float maximumX)
     {
         GameObject cameraObject = CreateChild(parent, "Main Camera");
         cameraObject.tag = "MainCamera";
@@ -394,6 +402,7 @@ public static class VerticalSliceBuilder
             new Vector2(maximumX, 10f),
             player.Motor);
         follow.SnapToTarget();
+        return follow;
     }
 
     private static void CreateWorldGeometry(Transform parent, Sprite sprite, int groundLayer)
@@ -481,13 +490,13 @@ public static class VerticalSliceBuilder
         }
     }
 
-    internal static void CreateMusic(Transform parent)
+    internal static AudioSource CreateMusic(Transform parent)
     {
         AudioClip music = SuppliedAssetImporter.LoadAudio(
             "Music/Main_theme_exclusion_zone_looped.wav");
         if (music == null)
         {
-            return;
+            return null;
         }
 
         GameObject audioObject = CreateChild(parent, "Cyberpunk Music");
@@ -496,6 +505,7 @@ public static class VerticalSliceBuilder
         source.loop = true;
         source.playOnAwake = true;
         source.volume = 0.55f;
+        return source;
     }
 
     private static void CreateHealthArt(Transform parent)

@@ -5,6 +5,7 @@ using RiftRunner.Campaign;
 using RiftRunner.Combat;
 using RiftRunner.Enemies;
 using RiftRunner.Progression;
+using RiftRunner.Presentation;
 using RiftRunner.Stage;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -170,8 +171,10 @@ public static class CampaignSceneBuilder
 
         CreateHazardFloor(systems.transform, plan, stage);
         CreateExit(systems.transform, plan, stage, fallbackSprite);
-        VerticalSliceBuilder.CreateMusic(systems.transform);
-        VerticalSliceBuilder.CreateCamera(root.transform, player, plan.ExitX + 2f);
+        AudioSource music = VerticalSliceBuilder.CreateMusic(systems.transform);
+        CameraFollow2D cameraFollow = VerticalSliceBuilder.CreateCamera(
+            root.transform, player, plan.ExitX + 2f);
+        CreateStageAudio(systems.transform, music, player, stage, cameraFollow);
         VerticalSliceBuilder.CreateHudAndControls(
             root.transform,
             fallbackSprite,
@@ -236,9 +239,11 @@ public static class CampaignSceneBuilder
         SpriteRenderer renderer = strip.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.drawMode = SpriteDrawMode.Tiled;
-        renderer.size = new Vector2(width, height);
+        renderer.size = new Vector2(width * 2.4f, height);
         renderer.sortingOrder = sortingOrder;
         renderer.color = color;
+        ParallaxLayer2D parallax = strip.AddComponent<ParallaxLayer2D>();
+        parallax.Configure(sortingOrder <= -20 ? 0.05f : 0.11f);
     }
 
     private static void CreateRoute(
@@ -522,6 +527,32 @@ public static class CampaignSceneBuilder
         renderer.drawMode = SpriteDrawMode.Tiled;
         renderer.size = new Vector2(1.2f, 4f);
         renderer.color = new Color(0.72f, 0.18f, 1f, 0.72f);
+        PortalPulse2D pulse = exitObject.AddComponent<PortalPulse2D>();
+        pulse.Configure(renderer);
+    }
+
+    private static void CreateStageAudio(
+        Transform parent,
+        AudioSource music,
+        VerticalSliceBuilder.PlayerBundle player,
+        StageController stage,
+        CameraFollow2D cameraFollow)
+    {
+        GameObject audio = VerticalSliceBuilder.CreateChild(parent, "Stage Audio");
+        AudioSource effects = audio.AddComponent<AudioSource>();
+        effects.playOnAwake = false;
+        effects.loop = false;
+        StageAudioController controller = audio.AddComponent<StageAudioController>();
+        controller.Configure(
+            music,
+            effects,
+            SuppliedAssetImporter.LoadAudio("SFX/Shot_1.wav"),
+            SuppliedAssetImporter.LoadAudio("SFX/Punch_1.wav"),
+            SuppliedAssetImporter.LoadAudio("SFX/Pumpkin_portal_magic.wav"),
+            player.Root.GetComponent<PlayerBlaster>(),
+            player.Health,
+            stage,
+            cameraFollow);
     }
 
     private static string[] CopyIds(IReadOnlyList<string> ids)
