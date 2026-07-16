@@ -8,7 +8,7 @@ From the repository root, run:
 dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
 ```
 
-The dependency-free test runner validates the editor-independent gameplay core. A successful foundation run reports `63 passed, 0 failed`.
+The dependency-free test runner validates the editor-independent gameplay core and deterministic campaign layouts. The current suite contains 67 tests.
 
 ## Compile-check Unity runtime adapters locally
 
@@ -58,7 +58,7 @@ After package import, the strict uGUI compile gate above must pass before scene 
 
 Phase 2 adds Unity adapters and generated scenes around these tested subsystem APIs.
 
-## Generate and verify the playable slice
+## Generate and verify the complete campaign source
 
 From the repository root on the Unity-equipped Mac, set the editor path and run the gates in this order:
 
@@ -66,10 +66,10 @@ From the repository root on the Unity-equipped Mac, set the editor path and run 
 UNITY_EDITOR="/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity"
 mkdir -p artifacts
 UNITY_UGUI_ASSEMBLY="$PWD/RiftRunner/Library/ScriptAssemblies/UnityEngine.UI.dll" Tools/run-runtime-compile-check.sh --require-ugui
-"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -executeMethod RiftRunner.Editor.BuildAutomation.GenerateVerticalSlice -logFile "$PWD/artifacts/generate-slice.log"
+"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -executeMethod RiftRunner.Editor.BuildAutomation.GenerateCampaign -logFile "$PWD/artifacts/generate-campaign.log"
 "$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -runTests -testPlatform EditMode -testResults "$PWD/artifacts/editmode.xml" -logFile "$PWD/artifacts/editmode.log"
 "$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -runTests -testPlatform PlayMode -testResults "$PWD/artifacts/playmode.xml" -logFile "$PWD/artifacts/playmode.log"
 "$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -executeMethod RiftRunner.Editor.BuildAutomation.BuildMacDevelopment -logFile "$PWD/artifacts/mac-build.log"
 ```
 
-If the publishing computer upgrades the project to Unity 6.3, replace `UNITY_EDITOR` with that installed editor path and keep the same commands. Scene generation is deterministic and recreates `Assets/RiftRunner/Scenes/VerticalSlice.unity` from source.
+If the publishing computer upgrades the project to Unity 6.3, replace `UNITY_EDITOR` with that installed editor path and keep the same commands. Campaign generation is deterministic and recreates six scenes under `Assets/RiftRunner/Scenes/Campaign/` from tested layout plans. The older `GenerateVerticalSlice` entry point remains available as a focused smoke scene.

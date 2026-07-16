@@ -44,7 +44,15 @@ public static class VerticalSliceBuilder
             actors.transform,
             alienSprite,
             player.Root.transform,
-            player.Health);
+            player.Health,
+            new Vector3(39f, 2f, 0f),
+            "alien-slice-01",
+            "Alien Encounter",
+            new Vector2(1.4f, 1.4f),
+            45f,
+            12f,
+            2.6f,
+            false);
         player.Sensor.Register(alien.Targetable);
 
         StageController stage = CreateStageFlow(
@@ -55,8 +63,9 @@ public static class VerticalSliceBuilder
             alien.Health);
         ConfigurePlayerBlaster(player, projectileTemplate, systems.transform);
         CreateMusic(systems.transform);
-        CreateCamera(root.transform, player);
-        CreateHudAndControls(root.transform, whiteSprite, font, player.Input);
+        CreateCamera(root.transform, player, 75f);
+        CreateHudAndControls(
+            root.transform, whiteSprite, font, player.Input, "RIFT RUNNER — BREACH ALLEY");
 
         EditorSceneManager.MarkSceneDirty(scene);
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
@@ -69,7 +78,7 @@ public static class VerticalSliceBuilder
         Debug.Log("Rift Runner vertical slice generated at " + ScenePath);
     }
 
-    private static PlayerBundle CreatePlayer(
+    internal static PlayerBundle CreatePlayer(
         Transform parent,
         Sprite whiteSprite,
         int groundLayer)
@@ -99,7 +108,7 @@ public static class VerticalSliceBuilder
         return new PlayerBundle(player, body, input, motor, health, sensor, muzzle.transform);
     }
 
-    private static Projectile2D CreateProjectileTemplate(Transform parent, Sprite whiteSprite)
+    internal static Projectile2D CreateProjectileTemplate(Transform parent, Sprite whiteSprite)
     {
         GameObject projectile = CreateSpriteObject(
             parent, "Projectile Template", whiteSprite, new Color(1f, 0.25f, 0.8f),
@@ -115,32 +124,46 @@ public static class VerticalSliceBuilder
         return projectileComponent;
     }
 
-    private static AlienBundle CreateAlien(
+    internal static AlienBundle CreateAlien(
         Transform parent,
         Sprite whiteSprite,
         Transform player,
-        DamageableBehaviour playerHealth)
+        DamageableBehaviour playerHealth,
+        Vector3 position,
+        string stableId,
+        string objectName,
+        Vector2 size,
+        float maximumHealth,
+        float contactDamage,
+        float movementSpeed,
+        bool useBossAnimations)
     {
         GameObject alien = CreateSpriteObject(
-            parent, "Alien Encounter", whiteSprite, new Color(0.75f, 1f, 0.2f),
-            new Vector3(39f, 2f, 0f), new Vector2(1.4f, 1.4f));
+            parent, objectName, whiteSprite, Color.white, position, size);
         Rigidbody2D body = alien.AddComponent<Rigidbody2D>();
         body.gravityScale = 3f;
         body.freezeRotation = true;
         alien.AddComponent<BoxCollider2D>();
         DamageableBehaviour health = alien.AddComponent<DamageableBehaviour>();
-        health.Configure(45f, 0.12f);
+        health.Configure(maximumHealth, 0.12f);
         Targetable2D targetable = alien.AddComponent<Targetable2D>();
-        targetable.Configure("alien-slice-01", health);
+        targetable.Configure(stableId, health);
         EnemyAttack2D attack = alien.AddComponent<EnemyAttack2D>();
-        attack.Configure(12f, DamageKind.Kinetic, 0.28f);
+        attack.Configure(contactDamage, DamageKind.Kinetic, 0.28f);
         SpriteSequenceAnimator animator = alien.AddComponent<SpriteSequenceAnimator>();
         animator.Configure(alien.GetComponent<SpriteRenderer>());
-        RegisterAlienAnimations(animator);
+        if (useBossAnimations)
+        {
+            RegisterBossAnimations(animator);
+        }
+        else
+        {
+            RegisterAlienAnimations(animator);
+        }
         EnemyController2D controller = alien.AddComponent<EnemyController2D>();
         controller.Configure(
             body, health, player, playerHealth, attack, animator,
-            10f, 1.7f, 0.5f, 0.7f, 2.6f);
+            10f, 1.7f, 0.5f, 0.7f, movementSpeed);
         return new AlienBundle(alien, health, targetable);
     }
 
@@ -191,7 +214,7 @@ public static class VerticalSliceBuilder
         return stage;
     }
 
-    private static void ConfigurePlayerBlaster(
+    internal static void ConfigurePlayerBlaster(
         PlayerBundle player,
         Projectile2D projectileTemplate,
         Transform poolParent)
@@ -208,7 +231,7 @@ public static class VerticalSliceBuilder
         blaster.ConfigureTuning(12f, 4.5f, 19f, 2.2f, 10);
     }
 
-    private static void CreateCamera(Transform parent, PlayerBundle player)
+    internal static void CreateCamera(Transform parent, PlayerBundle player, float maximumX)
     {
         GameObject cameraObject = CreateChild(parent, "Main Camera");
         cameraObject.tag = "MainCamera";
@@ -223,7 +246,7 @@ public static class VerticalSliceBuilder
             new Vector2(2.2f, 0.6f),
             0.16f,
             new Vector2(0f, -1f),
-            new Vector2(75f, 8f),
+            new Vector2(maximumX, 10f),
             player.Motor);
         follow.SnapToTarget();
     }
@@ -242,11 +265,12 @@ public static class VerticalSliceBuilder
         CreatePlatform(parent, "Wall Jump Right", sprite, new Vector3(62f, 5f, 0f), new Vector2(1f, 8f), ground, groundLayer);
     }
 
-    private static void CreateHudAndControls(
+    internal static void CreateHudAndControls(
         Transform parent,
         Sprite whiteSprite,
         Font font,
-        PlayerInputRouter router)
+        PlayerInputRouter router,
+        string stageTitle)
     {
         GameObject eventSystemObject = CreateChild(parent, "EventSystem");
         eventSystemObject.AddComponent<EventSystem>();
@@ -262,7 +286,7 @@ public static class VerticalSliceBuilder
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
-        CreateLabel(canvasObject.transform, font, "RIFT RUNNER — BREACH ALLEY", new Vector2(0f, -45f));
+        CreateLabel(canvasObject.transform, font, stageTitle, new Vector2(0f, -45f));
         CreateHealthArt(canvasObject.transform);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Left, "LEFT", new Vector2(140f, 140f), false);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Right, "RIGHT", new Vector2(330f, 140f), false);
@@ -288,7 +312,17 @@ public static class VerticalSliceBuilder
         RegisterAnimation(animator, "Attack", "Alien01/Attack", 16f, false);
     }
 
-    private static void RegisterAnimation(
+    private static void RegisterBossAnimations(SpriteSequenceAnimator animator)
+    {
+        RegisterAnimation(animator, "Idle", "BossCharacter3/Idle", 10f, true);
+        RegisterAnimation(animator, "Move", "BossCharacter3/Moving", 12f, true);
+        RegisterAnimation(animator, "Attack", "BossCharacter3/Hit_Step1", 12f, false);
+        RegisterAnimation(animator, "Recovery", "BossCharacter3/Hit_Step2", 10f, false);
+        RegisterAnimation(animator, "Hit", "BossCharacter3/Hit_Step3", 12f, false);
+        RegisterAnimation(animator, "Dead", "BossCharacter3/Die", 10f, false);
+    }
+
+    internal static void RegisterAnimation(
         SpriteSequenceAnimator animator,
         string stateName,
         string folder,
@@ -302,7 +336,7 @@ public static class VerticalSliceBuilder
         }
     }
 
-    private static void CreateMusic(Transform parent)
+    internal static void CreateMusic(Transform parent)
     {
         AudioClip music = SuppliedAssetImporter.LoadAudio(
             "Music/Main_theme_exclusion_zone_looped.wav");
@@ -430,7 +464,7 @@ public static class VerticalSliceBuilder
         uiText.color = Color.white;
     }
 
-    private static Checkpoint2D CreateCheckpoint(
+    internal static Checkpoint2D CreateCheckpoint(
         Transform parent,
         string objectName,
         string stableId,
@@ -442,7 +476,7 @@ public static class VerticalSliceBuilder
         return checkpoint;
     }
 
-    private static GameObject CreatePlatform(
+    internal static GameObject CreatePlatform(
         Transform parent,
         string name,
         Sprite sprite,
@@ -464,7 +498,7 @@ public static class VerticalSliceBuilder
         return gameObject;
     }
 
-    private static GameObject CreateTriggerBox(
+    internal static GameObject CreateTriggerBox(
         Transform parent,
         string name,
         Vector3 position,
@@ -478,7 +512,7 @@ public static class VerticalSliceBuilder
         return gameObject;
     }
 
-    private static GameObject CreateSpriteObject(
+    internal static GameObject CreateSpriteObject(
         Transform parent,
         string name,
         Sprite sprite,
@@ -499,14 +533,14 @@ public static class VerticalSliceBuilder
         return gameObject;
     }
 
-    private static GameObject CreateChild(Transform parent, string name)
+    internal static GameObject CreateChild(Transform parent, string name)
     {
         GameObject gameObject = new GameObject(name);
         gameObject.transform.SetParent(parent, false);
         return gameObject;
     }
 
-    private static void EnsureBuildScene(string path)
+    internal static void EnsureBuildScene(string path)
     {
         List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
         for (int index = 0; index < scenes.Count; index++)
@@ -523,7 +557,7 @@ public static class VerticalSliceBuilder
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 
-    private static void EnsureFolder(string path)
+    internal static void EnsureFolder(string path)
     {
         string[] parts = path.Split('/');
         string current = parts[0];
@@ -539,7 +573,7 @@ public static class VerticalSliceBuilder
         }
     }
 
-    private static int EnsureLayer(string layerName)
+    internal static int EnsureLayer(string layerName)
     {
         int existing = LayerMask.NameToLayer(layerName);
         if (existing >= 0)
@@ -564,7 +598,7 @@ public static class VerticalSliceBuilder
         throw new InvalidOperationException("No free user layer is available for " + layerName + ".");
     }
 
-    private sealed class PlayerBundle
+    internal sealed class PlayerBundle
     {
         public PlayerBundle(
             GameObject root,
@@ -593,7 +627,7 @@ public static class VerticalSliceBuilder
         public Transform Muzzle { get; }
     }
 
-    private sealed class AlienBundle
+    internal sealed class AlienBundle
     {
         public AlienBundle(GameObject root, DamageableBehaviour health, Targetable2D targetable)
         {

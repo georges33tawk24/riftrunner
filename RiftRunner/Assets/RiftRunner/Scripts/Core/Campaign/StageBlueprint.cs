@@ -43,9 +43,14 @@ public sealed class StageBlueprint
             throw new ArgumentOutOfRangeException(nameof(checkpointCount));
         }
 
-        if (encounterCount < 0 || traversalSetPieceCount < 0)
+        if (encounterCount < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(encounterCount));
+        }
+
+        if (traversalSetPieceCount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(traversalSetPieceCount));
         }
 
         if (estimatedFirstClearMinutes <= 0f ||

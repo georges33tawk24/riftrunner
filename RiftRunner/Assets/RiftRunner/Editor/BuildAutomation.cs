@@ -11,12 +11,12 @@ public static class BuildAutomation
     [MenuItem("Rift Runner/Generate And Build Mac Development")]
     public static void BuildMacDevelopment()
     {
-        GenerateVerticalSlice();
+        GenerateCampaign();
         string outputDirectory = Path.GetFullPath("Builds/MacDevelopment");
         Directory.CreateDirectory(outputDirectory);
         BuildPlayerOptions options = new BuildPlayerOptions
         {
-            scenes = new[] { VerticalSliceBuilder.ScenePath },
+            scenes = CampaignSceneBuilder.GetScenePaths(),
             locationPathName = Path.Combine(outputDirectory, "RiftRunner.app"),
             target = BuildTarget.StandaloneOSX,
             options = BuildOptions.Development
@@ -34,6 +34,11 @@ public static class BuildAutomation
     public static void GenerateVerticalSlice()
     {
         VerticalSliceBuilder.Build();
+    }
+
+    public static void GenerateCampaign()
+    {
+        CampaignSceneBuilder.BuildAll();
     }
 }
 }
