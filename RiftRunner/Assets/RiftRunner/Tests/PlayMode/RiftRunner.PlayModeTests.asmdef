@@ -1,0 +1,7 @@
+{
+  "name": "RiftRunner.PlayModeTests",
+  "rootNamespace": "RiftRunner.Tests.PlayMode",
+  "references": ["RiftRunner.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "includePlatforms": ["Editor"]
+}

@@ -57,3 +57,19 @@ Open `RiftRunner/` in the Unity editor on the publishing computer. If that compu
 After package import, the strict uGUI compile gate above must pass before scene generation, Unity tests, or publishing claims.
 
 Phase 2 adds Unity adapters and generated scenes around these tested subsystem APIs.
+
+## Generate and verify the playable slice
+
+From the repository root on the Unity-equipped Mac, set the editor path and run the gates in this order:
+
+```bash
+UNITY_EDITOR="/Applications/Unity/Hub/Editor/2021.3.3f1/Unity.app/Contents/MacOS/Unity"
+mkdir -p artifacts
+UNITY_UGUI_ASSEMBLY="$PWD/RiftRunner/Library/ScriptAssemblies/UnityEngine.UI.dll" Tools/run-runtime-compile-check.sh --require-ugui
+"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -executeMethod RiftRunner.Editor.BuildAutomation.GenerateVerticalSlice -logFile "$PWD/artifacts/generate-slice.log"
+"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -runTests -testPlatform EditMode -testResults "$PWD/artifacts/editmode.xml" -logFile "$PWD/artifacts/editmode.log"
+"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -runTests -testPlatform PlayMode -testResults "$PWD/artifacts/playmode.xml" -logFile "$PWD/artifacts/playmode.log"
+"$UNITY_EDITOR" -batchmode -quit -projectPath "$PWD/RiftRunner" -executeMethod RiftRunner.Editor.BuildAutomation.BuildMacDevelopment -logFile "$PWD/artifacts/mac-build.log"
+```
+
+If the publishing computer upgrades the project to Unity 6.3, replace `UNITY_EDITOR` with that installed editor path and keep the same commands. Scene generation is deterministic and recreates `Assets/RiftRunner/Scenes/VerticalSlice.unity` from source.

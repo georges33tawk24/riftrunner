@@ -1,0 +1,490 @@
+using System;
+using System.Collections.Generic;
+using RiftRunner.Combat;
+using RiftRunner.Enemies;
+using RiftRunner.Input;
+using RiftRunner.Movement;
+using RiftRunner.Presentation;
+using RiftRunner.Stage;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+namespace RiftRunner.Editor
+{
+public static class VerticalSliceBuilder
+{
+    public const string ScenePath = "Assets/RiftRunner/Scenes/VerticalSlice.unity";
+
+    [MenuItem("Rift Runner/Build Vertical Slice")]
+    public static void Build()
+    {
+        EnsureFolder("Assets/RiftRunner/Scenes");
+        int groundLayer = EnsureLayer("Ground");
+        Sprite whiteSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
+        Font font = AssetDatabase.GetBuiltinExtraResource<Font>("Arial.ttf");
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        GameObject root = new GameObject("RiftRunner Vertical Slice");
+        GameObject geometry = CreateChild(root.transform, "Geometry");
+        GameObject actors = CreateChild(root.transform, "Actors");
+        GameObject systems = CreateChild(root.transform, "Systems");
+
+        CreateWorldGeometry(geometry.transform, whiteSprite, groundLayer);
+        PlayerBundle player = CreatePlayer(actors.transform, whiteSprite, groundLayer);
+        Projectile2D projectileTemplate = CreateProjectileTemplate(systems.transform, whiteSprite);
+        AlienBundle alien = CreateAlien(
+            actors.transform,
+            whiteSprite,
+            player.Root.transform,
+            player.Health);
+        player.Sensor.Register(alien.Targetable);
+
+        StageController stage = CreateStageFlow(
+            systems.transform,
+            geometry.transform,
+            whiteSprite,
+            player,
+            alien.Health);
+        ConfigurePlayerBlaster(player, projectileTemplate, systems.transform);
+        CreateCamera(root.transform, player);
+        CreateHudAndControls(root.transform, whiteSprite, font, player.Input);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        if (!EditorSceneManager.SaveScene(scene, ScenePath))
+        {
+            throw new InvalidOperationException("Failed to save generated vertical slice scene.");
+        }
+
+        EnsureBuildScene(ScenePath);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Rift Runner vertical slice generated at " + ScenePath);
+    }
+
+    private static PlayerBundle CreatePlayer(
+        Transform parent,
+        Sprite whiteSprite,
+        int groundLayer)
+    {
+        GameObject player = CreateSpriteObject(
+            parent, "Player", whiteSprite, new Color(0.15f, 0.85f, 1f),
+            new Vector3(2f, 2.2f, 0f), new Vector2(0.9f, 1.7f));
+        Rigidbody2D body = player.AddComponent<Rigidbody2D>();
+        body.gravityScale = 3.2f;
+        body.freezeRotation = true;
+        CapsuleCollider2D collider = player.AddComponent<CapsuleCollider2D>();
+        PlayerInputRouter input = player.AddComponent<PlayerInputRouter>();
+        PlayerGroundProbe2D probe = player.AddComponent<PlayerGroundProbe2D>();
+        probe.Configure(collider, 1 << groundLayer, 0.14f, 0.1f);
+        PlayerMotor2D motor = player.AddComponent<PlayerMotor2D>();
+        motor.Configure(body, probe, input);
+        DamageableBehaviour health = player.AddComponent<DamageableBehaviour>();
+        health.Configure(100f, 0.35f);
+        TargetingSensor2D sensor = player.AddComponent<TargetingSensor2D>();
+        sensor.Configure(player.transform, 11f);
+        GameObject muzzle = CreateChild(player.transform, "Muzzle");
+        muzzle.transform.localPosition = new Vector3(0.65f, 0.25f, 0f);
+        return new PlayerBundle(player, body, input, motor, health, sensor, muzzle.transform);
+    }
+
+    private static Projectile2D CreateProjectileTemplate(Transform parent, Sprite whiteSprite)
+    {
+        GameObject projectile = CreateSpriteObject(
+            parent, "Projectile Template", whiteSprite, new Color(1f, 0.25f, 0.8f),
+            Vector3.zero, new Vector2(0.32f, 0.16f));
+        Rigidbody2D body = projectile.AddComponent<Rigidbody2D>();
+        body.gravityScale = 0f;
+        body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        CircleCollider2D collider = projectile.AddComponent<CircleCollider2D>();
+        collider.isTrigger = true;
+        Projectile2D projectileComponent = projectile.AddComponent<Projectile2D>();
+        projectileComponent.Configure(body, collider);
+        projectile.SetActive(false);
+        return projectileComponent;
+    }
+
+    private static AlienBundle CreateAlien(
+        Transform parent,
+        Sprite whiteSprite,
+        Transform player,
+        DamageableBehaviour playerHealth)
+    {
+        GameObject alien = CreateSpriteObject(
+            parent, "Alien Encounter", whiteSprite, new Color(0.75f, 1f, 0.2f),
+            new Vector3(39f, 2f, 0f), new Vector2(1.4f, 1.4f));
+        Rigidbody2D body = alien.AddComponent<Rigidbody2D>();
+        body.gravityScale = 3f;
+        body.freezeRotation = true;
+        alien.AddComponent<BoxCollider2D>();
+        DamageableBehaviour health = alien.AddComponent<DamageableBehaviour>();
+        health.Configure(45f, 0.12f);
+        Targetable2D targetable = alien.AddComponent<Targetable2D>();
+        targetable.Configure("alien-slice-01", health);
+        EnemyAttack2D attack = alien.AddComponent<EnemyAttack2D>();
+        attack.Configure(12f, DamageKind.Kinetic, 0.28f);
+        SpriteSequenceAnimator animator = alien.AddComponent<SpriteSequenceAnimator>();
+        animator.Configure(alien.GetComponent<SpriteRenderer>());
+        EnemyController2D controller = alien.AddComponent<EnemyController2D>();
+        controller.Configure(
+            body, health, player, playerHealth, attack, animator,
+            10f, 1.7f, 0.5f, 0.7f, 2.6f);
+        return new AlienBundle(alien, health, targetable);
+    }
+
+    private static StageController CreateStageFlow(
+        Transform systemsParent,
+        Transform geometryParent,
+        Sprite whiteSprite,
+        PlayerBundle player,
+        DamageableBehaviour alienHealth)
+    {
+        GameObject stageObject = CreateChild(systemsParent, "Stage Controller");
+        StageController stage = stageObject.AddComponent<StageController>();
+        Checkpoint2D start = CreateCheckpoint(
+            systemsParent, "Checkpoint Start", "checkpoint-0", new Vector3(2f, 2.2f, 0f));
+        Checkpoint2D market = CreateCheckpoint(
+            systemsParent, "Checkpoint Market", "checkpoint-1", new Vector3(27f, 2.2f, 0f));
+
+        GameObject barrier = CreatePlatform(
+            geometryParent, "Encounter Barrier", whiteSprite,
+            new Vector3(47f, 3f, 0f), new Vector2(0.7f, 6f),
+            new Color(1f, 0.15f, 0.35f), LayerMask.NameToLayer("Ground"));
+        EncounterGate2D gate = barrier.AddComponent<EncounterGate2D>();
+        gate.Configure(
+            "encounter-0",
+            new[] { alienHealth },
+            new Collider2D[] { barrier.GetComponent<BoxCollider2D>() });
+
+        stage.Configure(
+            player.Root.transform,
+            player.Body,
+            player.Health,
+            new[] { start, market },
+            new[] { gate },
+            Array.Empty<string>());
+
+        GameObject hazardObject = CreateTriggerBox(
+            systemsParent, "Pit Hazard", new Vector3(18f, -5f, 0f), new Vector2(10f, 2f));
+        Hazard2D hazard = hazardObject.AddComponent<Hazard2D>();
+        hazard.Configure(stage, 35f, DamageKind.Explosive);
+
+        GameObject exitObject = CreateTriggerBox(
+            systemsParent, "Stage Exit", new Vector3(73f, 2f, 0f), new Vector2(2f, 4f));
+        StageExit2D exit = exitObject.AddComponent<StageExit2D>();
+        exit.Configure(stage);
+        SpriteRenderer exitRenderer = exitObject.AddComponent<SpriteRenderer>();
+        exitRenderer.sprite = whiteSprite;
+        exitRenderer.color = new Color(0.8f, 0.25f, 1f, 0.65f);
+        return stage;
+    }
+
+    private static void ConfigurePlayerBlaster(
+        PlayerBundle player,
+        Projectile2D projectileTemplate,
+        Transform poolParent)
+    {
+        PlayerBlaster blaster = player.Root.AddComponent<PlayerBlaster>();
+        blaster.Configure(
+            projectileTemplate,
+            player.Muzzle,
+            player.Root.transform,
+            poolParent,
+            player.Sensor,
+            player.Motor,
+            player.Input);
+        blaster.ConfigureTuning(12f, 4.5f, 19f, 2.2f, 10);
+    }
+
+    private static void CreateCamera(Transform parent, PlayerBundle player)
+    {
+        GameObject cameraObject = CreateChild(parent, "Main Camera");
+        cameraObject.tag = "MainCamera";
+        Camera camera = cameraObject.AddComponent<Camera>();
+        camera.orthographic = true;
+        camera.orthographicSize = 6f;
+        camera.backgroundColor = new Color(0.025f, 0.035f, 0.08f);
+        cameraObject.transform.position = new Vector3(2f, 3f, -10f);
+        CameraFollow2D follow = cameraObject.AddComponent<CameraFollow2D>();
+        follow.Configure(
+            player.Root.transform,
+            new Vector2(2.2f, 0.6f),
+            0.16f,
+            new Vector2(0f, -1f),
+            new Vector2(75f, 8f),
+            player.Motor);
+        follow.SnapToTarget();
+    }
+
+    private static void CreateWorldGeometry(Transform parent, Sprite sprite, int groundLayer)
+    {
+        Color ground = new Color(0.12f, 0.32f, 0.48f);
+        CreatePlatform(parent, "Platform 01", sprite, new Vector3(5f, 0f, 0f), new Vector2(14f, 1f), ground, groundLayer);
+        CreatePlatform(parent, "Platform 02", sprite, new Vector3(14.5f, 1.2f, 0f), new Vector2(4f, 0.8f), ground, groundLayer);
+        CreatePlatform(parent, "Platform 03", sprite, new Vector3(24f, 0f, 0f), new Vector2(10f, 1f), ground, groundLayer);
+        CreatePlatform(parent, "Platform 04", sprite, new Vector3(35f, 0f, 0f), new Vector2(11f, 1f), ground, groundLayer);
+        CreatePlatform(parent, "Platform 05", sprite, new Vector3(47f, 0f, 0f), new Vector2(10f, 1f), ground, groundLayer);
+        CreatePlatform(parent, "Platform 06", sprite, new Vector3(58f, 1.5f, 0f), new Vector2(8f, 0.8f), ground, groundLayer);
+        CreatePlatform(parent, "Platform 07", sprite, new Vector3(69f, 0f, 0f), new Vector2(13f, 1f), ground, groundLayer);
+        CreatePlatform(parent, "Wall Jump Left", sprite, new Vector3(54f, 4f, 0f), new Vector2(1f, 7f), ground, groundLayer);
+        CreatePlatform(parent, "Wall Jump Right", sprite, new Vector3(62f, 5f, 0f), new Vector2(1f, 8f), ground, groundLayer);
+    }
+
+    private static void CreateHudAndControls(
+        Transform parent,
+        Sprite whiteSprite,
+        Font font,
+        PlayerInputRouter router)
+    {
+        GameObject eventSystemObject = CreateChild(parent, "EventSystem");
+        eventSystemObject.AddComponent<EventSystem>();
+        eventSystemObject.AddComponent<StandaloneInputModule>();
+
+        GameObject canvasObject = new GameObject(
+            "HUD", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.transform.SetParent(parent, false);
+        Canvas canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        CreateLabel(canvasObject.transform, font, "RIFT RUNNER — BREACH ALLEY", new Vector2(0f, -45f));
+        CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Left, "LEFT", new Vector2(140f, 140f), false);
+        CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Right, "RIGHT", new Vector2(330f, 140f), false);
+        CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Jump, "JUMP", new Vector2(-150f, 160f), true);
+        CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Fire, "FIRE", new Vector2(-350f, 125f), true);
+        CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Dash, "DASH", new Vector2(-545f, 160f), true);
+    }
+
+    private static void CreateControl(
+        Transform parent,
+        Sprite sprite,
+        Font font,
+        PlayerInputRouter router,
+        TouchActionButton.Action action,
+        string label,
+        Vector2 position,
+        bool anchorRight)
+    {
+        GameObject buttonObject = new GameObject(
+            label, typeof(RectTransform), typeof(Image), typeof(TouchActionButton));
+        buttonObject.transform.SetParent(parent, false);
+        RectTransform rect = buttonObject.GetComponent<RectTransform>();
+        rect.anchorMin = anchorRight ? new Vector2(1f, 0f) : Vector2.zero;
+        rect.anchorMax = rect.anchorMin;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(150f, 150f);
+        Image image = buttonObject.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = new Color(0.12f, 0.8f, 1f, 0.42f);
+        buttonObject.GetComponent<TouchActionButton>().Configure(router, action);
+        CreateCenteredText(buttonObject.transform, font, label, 26);
+    }
+
+    private static void CreateLabel(Transform parent, Font font, string text, Vector2 position)
+    {
+        GameObject label = new GameObject("Stage Label", typeof(RectTransform), typeof(Text));
+        label.transform.SetParent(parent, false);
+        RectTransform rect = label.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 1f);
+        rect.anchorMax = rect.anchorMin;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(900f, 70f);
+        Text uiText = label.GetComponent<Text>();
+        uiText.font = font;
+        uiText.text = text;
+        uiText.fontSize = 34;
+        uiText.alignment = TextAnchor.MiddleCenter;
+        uiText.color = new Color(0.25f, 0.95f, 1f);
+    }
+
+    private static void CreateCenteredText(Transform parent, Font font, string text, int size)
+    {
+        GameObject label = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        label.transform.SetParent(parent, false);
+        RectTransform rect = label.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        Text uiText = label.GetComponent<Text>();
+        uiText.font = font;
+        uiText.text = text;
+        uiText.fontSize = size;
+        uiText.fontStyle = FontStyle.Bold;
+        uiText.alignment = TextAnchor.MiddleCenter;
+        uiText.color = Color.white;
+    }
+
+    private static Checkpoint2D CreateCheckpoint(
+        Transform parent,
+        string objectName,
+        string stableId,
+        Vector3 position)
+    {
+        GameObject checkpointObject = CreateTriggerBox(parent, objectName, position, new Vector2(1.5f, 3f));
+        Checkpoint2D checkpoint = checkpointObject.AddComponent<Checkpoint2D>();
+        checkpoint.Configure(stableId, checkpointObject.transform);
+        return checkpoint;
+    }
+
+    private static GameObject CreatePlatform(
+        Transform parent,
+        string name,
+        Sprite sprite,
+        Vector3 position,
+        Vector2 size,
+        Color color,
+        int layer)
+    {
+        GameObject gameObject = CreateSpriteObject(parent, name, sprite, color, position, size);
+        gameObject.layer = layer;
+        gameObject.AddComponent<BoxCollider2D>();
+        return gameObject;
+    }
+
+    private static GameObject CreateTriggerBox(
+        Transform parent,
+        string name,
+        Vector3 position,
+        Vector2 size)
+    {
+        GameObject gameObject = CreateChild(parent, name);
+        gameObject.transform.position = position;
+        BoxCollider2D collider = gameObject.AddComponent<BoxCollider2D>();
+        collider.size = size;
+        collider.isTrigger = true;
+        return gameObject;
+    }
+
+    private static GameObject CreateSpriteObject(
+        Transform parent,
+        string name,
+        Sprite sprite,
+        Color color,
+        Vector3 position,
+        Vector2 size)
+    {
+        GameObject gameObject = CreateChild(parent, name);
+        gameObject.transform.position = position;
+        gameObject.transform.localScale = new Vector3(size.x, size.y, 1f);
+        SpriteRenderer renderer = gameObject.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.color = color;
+        return gameObject;
+    }
+
+    private static GameObject CreateChild(Transform parent, string name)
+    {
+        GameObject gameObject = new GameObject(name);
+        gameObject.transform.SetParent(parent, false);
+        return gameObject;
+    }
+
+    private static void EnsureBuildScene(string path)
+    {
+        List<EditorBuildSettingsScene> scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        for (int index = 0; index < scenes.Count; index++)
+        {
+            if (string.Equals(scenes[index].path, path, StringComparison.Ordinal))
+            {
+                scenes[index] = new EditorBuildSettingsScene(path, true);
+                EditorBuildSettings.scenes = scenes.ToArray();
+                return;
+            }
+        }
+
+        scenes.Add(new EditorBuildSettingsScene(path, true));
+        EditorBuildSettings.scenes = scenes.ToArray();
+    }
+
+    private static void EnsureFolder(string path)
+    {
+        string[] parts = path.Split('/');
+        string current = parts[0];
+        for (int index = 1; index < parts.Length; index++)
+        {
+            string next = current + "/" + parts[index];
+            if (!AssetDatabase.IsValidFolder(next))
+            {
+                AssetDatabase.CreateFolder(current, parts[index]);
+            }
+
+            current = next;
+        }
+    }
+
+    private static int EnsureLayer(string layerName)
+    {
+        int existing = LayerMask.NameToLayer(layerName);
+        if (existing >= 0)
+        {
+            return existing;
+        }
+
+        SerializedObject tagManager = new SerializedObject(
+            AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+        SerializedProperty layers = tagManager.FindProperty("layers");
+        for (int index = 8; index < 32; index++)
+        {
+            SerializedProperty layer = layers.GetArrayElementAtIndex(index);
+            if (string.IsNullOrEmpty(layer.stringValue))
+            {
+                layer.stringValue = layerName;
+                tagManager.ApplyModifiedProperties();
+                return index;
+            }
+        }
+
+        throw new InvalidOperationException("No free user layer is available for " + layerName + ".");
+    }
+
+    private sealed class PlayerBundle
+    {
+        public PlayerBundle(
+            GameObject root,
+            Rigidbody2D body,
+            PlayerInputRouter input,
+            PlayerMotor2D motor,
+            DamageableBehaviour health,
+            TargetingSensor2D sensor,
+            Transform muzzle)
+        {
+            Root = root;
+            Body = body;
+            Input = input;
+            Motor = motor;
+            Health = health;
+            Sensor = sensor;
+            Muzzle = muzzle;
+        }
+
+        public GameObject Root { get; }
+        public Rigidbody2D Body { get; }
+        public PlayerInputRouter Input { get; }
+        public PlayerMotor2D Motor { get; }
+        public DamageableBehaviour Health { get; }
+        public TargetingSensor2D Sensor { get; }
+        public Transform Muzzle { get; }
+    }
+
+    private sealed class AlienBundle
+    {
+        public AlienBundle(GameObject root, DamageableBehaviour health, Targetable2D targetable)
+        {
+            Root = root;
+            Health = health;
+            Targetable = targetable;
+        }
+
+        public GameObject Root { get; }
+        public DamageableBehaviour Health { get; }
+        public Targetable2D Targetable { get; }
+    }
+}
+}
