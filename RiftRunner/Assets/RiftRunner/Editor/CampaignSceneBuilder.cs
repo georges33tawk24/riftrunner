@@ -401,19 +401,16 @@ public static class CampaignSceneBuilder
             VerticalSliceBuilder.AlienBundle enemy;
             if (boss)
             {
-                enemy = VerticalSliceBuilder.CreateAlien(
+                enemy = VerticalSliceBuilder.CreateBoss(
                     group,
                     bossSprite,
+                    fallbackSprite,
                     player.Root.transform,
                     player.Health,
+                    projectileTemplate,
+                    projectilePoolParent,
                     new Vector3(encounter.X + offset, encounter.Y + 1f, 0f),
-                    targetId,
-                    "Robot Guardian Placeholder",
-                    new Vector2(3.6f, 3.2f),
-                    420f,
-                    24f,
-                    2.2f,
-                    true);
+                    targetId);
             }
             else
             {

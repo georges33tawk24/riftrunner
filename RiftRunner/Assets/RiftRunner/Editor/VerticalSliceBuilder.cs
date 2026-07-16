@@ -257,6 +257,61 @@ public static class VerticalSliceBuilder
         return new AlienBundle(alien, health, targetable);
     }
 
+    internal static AlienBundle CreateBoss(
+        Transform parent,
+        Sprite bossSprite,
+        Sprite warningSprite,
+        Transform player,
+        DamageableBehaviour playerHealth,
+        Projectile2D projectileTemplate,
+        Transform projectilePoolParent,
+        Vector3 position,
+        string stableId)
+    {
+        GameObject boss = CreateSpriteObject(
+            parent,
+            "Rift Warden",
+            bossSprite,
+            Color.white,
+            position,
+            new Vector2(3.8f, 3.4f));
+        Rigidbody2D body = boss.AddComponent<Rigidbody2D>();
+        body.gravityScale = 3f;
+        body.freezeRotation = true;
+        boss.AddComponent<BoxCollider2D>();
+        DamageableBehaviour health = boss.AddComponent<DamageableBehaviour>();
+        health.Configure(650f, 0.1f);
+        Targetable2D targetable = boss.AddComponent<Targetable2D>();
+        targetable.Configure(stableId, health);
+        SpriteSequenceAnimator animator = boss.AddComponent<SpriteSequenceAnimator>();
+        animator.Configure(boss.GetComponent<SpriteRenderer>());
+        RegisterBossAnimations(animator);
+        GameObject muzzle = CreateChild(boss.transform, "Volley Muzzle");
+        muzzle.transform.localPosition = new Vector3(-1.2f, 0.35f, 0f);
+        GameObject warning = CreateSpriteObject(
+            boss.transform,
+            "Attack Telegraph",
+            warningSprite,
+            new Color(1f, 0.15f, 0.08f, 0.62f),
+            boss.transform.position,
+            new Vector2(5.8f, 0.55f));
+        warning.transform.localPosition = new Vector3(0f, -1.5f, 0.1f);
+        SpriteRenderer warningRenderer = warning.GetComponent<SpriteRenderer>();
+        warningRenderer.enabled = false;
+        BossController2D controller = boss.AddComponent<BossController2D>();
+        controller.Configure(
+            body,
+            health,
+            player,
+            playerHealth,
+            projectileTemplate,
+            muzzle.transform,
+            projectilePoolParent,
+            animator,
+            warningRenderer);
+        return new AlienBundle(boss, health, targetable);
+    }
+
     private static StageController CreateStageFlow(
         Transform systemsParent,
         Transform geometryParent,
@@ -402,7 +457,7 @@ public static class VerticalSliceBuilder
         RegisterAnimation(animator, "Attack", "Alien01/Attack", 16f, false);
     }
 
-    private static void RegisterBossAnimations(SpriteSequenceAnimator animator)
+    internal static void RegisterBossAnimations(SpriteSequenceAnimator animator)
     {
         RegisterAnimation(animator, "Idle", "BossCharacter3/Idle", 10f, true);
         RegisterAnimation(animator, "Move", "BossCharacter3/Moving", 12f, true);

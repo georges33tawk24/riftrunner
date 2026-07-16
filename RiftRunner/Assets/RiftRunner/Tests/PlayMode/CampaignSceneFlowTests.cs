@@ -1,6 +1,8 @@
 using System.Collections;
 using NUnit.Framework;
 using RiftRunner.Campaign;
+using RiftRunner.Combat;
+using RiftRunner.Enemies;
 using RiftRunner.Stage;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,6 +33,29 @@ public sealed class CampaignSceneFlowTests
         Assert.That(player.transform.position.x, Is.EqualTo(plan.PlayerStartX).Within(0.01f));
         Assert.That(exit.transform.position.x, Is.EqualTo(plan.ExitX).Within(0.01f));
         Assert.That(exit.transform.position.x - player.transform.position.x, Is.GreaterThan(220f));
+    }
+
+    [UnityTest]
+    public IEnumerator CoreCitadelUsesTheRealBossAndUnlocksOnDeath()
+    {
+        SceneManager.LoadScene("06_CoreCitadel", LoadSceneMode.Single);
+        yield return null;
+
+        BossController2D boss = Object.FindObjectOfType<BossController2D>();
+        EncounterGate2D gate = Object.FindObjectOfType<EncounterGate2D>();
+        StageController stage = Object.FindObjectOfType<StageController>();
+        Assert.That(boss, Is.Not.Null);
+        Assert.That(gate, Is.Not.Null);
+        Assert.That(stage, Is.Not.Null);
+        Assert.That(stage.CanExit, Is.False);
+
+        DamageableBehaviour health = boss.GetComponent<DamageableBehaviour>();
+        Assert.That(health.ApplyDamage(new DamageInfo(1000f, DamageKind.Energy)), Is.True);
+        yield return null;
+
+        Assert.That(health.IsAlive, Is.False);
+        Assert.That(gate.IsLocked, Is.False);
+        Assert.That(stage.CanExit, Is.True);
     }
 }
 }

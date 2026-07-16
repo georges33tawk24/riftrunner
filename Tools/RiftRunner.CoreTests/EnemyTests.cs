@@ -186,6 +186,34 @@ public static class EnemyTests
             "Expected the armored bruiser to remain grounded and readable.");
     }
 
+    [CoreTest("boss pattern scheduler escalates from slam to mixed attacks")]
+    public static void BossPatternSchedulerEscalatesAcrossPhases()
+    {
+        var scheduler = new BossPatternScheduler();
+        AssertEx.Equal(BossAttackPattern.Slam, scheduler.Next(BossPhase.PhaseOne),
+            "Expected phase one to teach the telegraphed slam.");
+        AssertEx.Equal(BossAttackPattern.Slam, scheduler.Next(BossPhase.PhaseOne),
+            "Expected phase one to stay readable.");
+
+        var phaseTwo = new HashSet<BossAttackPattern>();
+        var phaseThree = new HashSet<BossAttackPattern>();
+        for (int index = 0; index < 8; index++)
+        {
+            phaseTwo.Add(scheduler.Next(BossPhase.PhaseTwo));
+        }
+
+        for (int index = 0; index < 8; index++)
+        {
+            phaseThree.Add(scheduler.Next(BossPhase.PhaseThree));
+        }
+
+        AssertEx.True(phaseTwo.Contains(BossAttackPattern.Volley) &&
+            phaseTwo.Contains(BossAttackPattern.HazardPulse),
+            "Expected phase two to introduce ranged and arena-control attacks.");
+        AssertEx.Equal(3, phaseThree.Count,
+            "Expected phase three to mix every learned boss pattern.");
+    }
+
     private static EnemyBrain CreateBrain()
     {
         return new EnemyBrain(5f, 1.5f, 0.2f, 0.3f);
