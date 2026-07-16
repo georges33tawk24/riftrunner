@@ -28,6 +28,23 @@ public sealed class MovementAdapterContractTests
             NoCommand, true, 0, airborne.Velocity, 0.08f);
         Assert.That(landed.Jumped, Is.True);
         Assert.That(landed.Velocity.y, Is.EqualTo(PlayerMotorSettings.Default.JumpSpeed));
+        Assert.That(landed.MotionState, Is.EqualTo("JumpRise"));
+    }
+
+    [Test]
+    public void CoyoteJumpAndFrameLatchedPressTriggerOnlyOneJump()
+    {
+        PlayerMotionModel model = new PlayerMotionModel(PlayerMotorSettings.Default);
+        model.Tick(NoCommand, true, 0, Vector2.zero, 0.02f);
+        PlayerCommand pressed = new PlayerCommand(0f, true, true, false, false);
+
+        PlayerMotionFrame coyoteJump = model.Tick(
+            pressed, false, 0, new Vector2(0f, -1f), 0.06f);
+        PlayerMotionFrame repeatedFrame = model.Tick(
+            pressed, true, 0, coyoteJump.Velocity, 0.02f);
+
+        Assert.That(coyoteJump.Jumped, Is.True);
+        Assert.That(repeatedFrame.Jumped, Is.False);
     }
 
     [Test]

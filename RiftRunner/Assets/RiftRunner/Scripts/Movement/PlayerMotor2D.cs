@@ -208,7 +208,7 @@ public sealed class PlayerMotionModel
 
         previousJumpHeld = command.JumpHeld;
         string motionState = ResolveMotionState(
-            grounded,
+            grounded && !jumped,
             wallSliding,
             command.Move,
             velocityY);
