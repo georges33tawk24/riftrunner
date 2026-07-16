@@ -18,9 +18,12 @@ public static class SaveSanitizer
             EnergyShards = Clamp(source.EnergyShards, 0, int.MaxValue),
             HighestUnlockedStage = Clamp(source.HighestUnlockedStage, 1, PlayerProgressData.StageCount),
             StageRatings = SanitizeRatings(source.StageRatings),
+            StageFragments = SanitizeFragments(source.StageFragments),
             WeaponLevels = SanitizeWeaponLevels(source.WeaponLevels),
             HammerUnlocked = source.HammerUnlocked,
             JetpackUnlocked = source.JetpackUnlocked,
+            HealthLevel = Clamp(source.HealthLevel, 1, 20),
+            DamageLevel = Clamp(source.DamageLevel, 1, 20),
             DailyDate = ProgressionValidation.IsIsoDate(source.DailyDate) ? source.DailyDate : null
         };
     }
@@ -62,6 +65,19 @@ public static class SaveSanitizer
         }
 
         return levels;
+    }
+
+    private static bool[] SanitizeFragments(bool[] source)
+    {
+        var fragments = new bool[PlayerProgressData.StageCount];
+        if (source == null)
+        {
+            return fragments;
+        }
+
+        int count = source.Length < fragments.Length ? source.Length : fragments.Length;
+        Array.Copy(source, fragments, count);
+        return fragments;
     }
 
     private static int Clamp(int value, int minimum, int maximum)

@@ -42,6 +42,10 @@
       <HintPath>$(UnityManagedDirectory)/UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule">
+      <HintPath>$(UnityManagedDirectory)/UnityEngine.JSONSerializeModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="UnityEngine.UI" Condition="'$(RequireUGUI)' == 'true'">
       <HintPath>$(UnityUGUIAssemblyPath)</HintPath>
       <Private>false</Private>

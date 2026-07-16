@@ -24,10 +24,14 @@ public static class ProgressionTests
 
         progression.RecordStageCompletion(1, true, true);
         AssertEx.Equal(3, progression.Data.StageRatings[0], "Expected the first clear to record its three-star rating.");
+        AssertEx.True(progression.Data.StageFragments[0],
+            "Expected collected fragments to persist independently from ratings.");
         AssertEx.Equal(2, progression.Data.HighestUnlockedStage, "Expected stage one to unlock stage two.");
 
         progression.RecordStageCompletion(1, false, false);
         AssertEx.Equal(3, progression.Data.StageRatings[0], "Expected a replay not to lower the best rating.");
+        AssertEx.True(progression.Data.StageFragments[0],
+            "Expected a fragment to remain collected after a replay without it.");
 
         for (int stageNumber = 2; stageNumber <= 6; stageNumber++)
         {
@@ -85,6 +89,26 @@ public static class ProgressionTests
         AssertEx.True(progression.Data.HammerUnlocked, "Expected the progression service to own hammer unlock mutations.");
     }
 
+    [CoreTest("progression owns persistent health and damage upgrades")]
+    public static void ProgressionOwnsHealthAndDamageUpgrades()
+    {
+        ProgressionService progression = new ProgressionService(new PlayerProgressData());
+        progression.AddCurrency(40, 0);
+
+        AssertEx.True(progression.TryUpgradeHealth(12),
+            "Expected an affordable health upgrade to succeed.");
+        AssertEx.True(progression.TryUpgradeDamage(18),
+            "Expected an affordable damage upgrade to succeed.");
+        AssertEx.Equal(2, progression.Data.HealthLevel,
+            "Expected health progression to persist its new level.");
+        AssertEx.Equal(2, progression.Data.DamageLevel,
+            "Expected damage progression to persist its new level.");
+        AssertEx.Equal(10, progression.Data.Coins,
+            "Expected persistent upgrades to deduct exact costs.");
+        AssertEx.False(progression.TryUpgradeDamage(11),
+            "Expected an unaffordable persistent upgrade to leave data unchanged.");
+    }
+
     [CoreTest("daily objectives are deterministic distinct and limited to completed stages")]
     public static void DailyObjectivesAreDeterministicDistinctAndLimitedToCompletedStages()
     {
@@ -132,9 +156,12 @@ public static class ProgressionTests
             EnergyShards = -8,
             HighestUnlockedStage = 99,
             StageRatings = sourceRatings,
+            StageFragments = new[] { true },
             WeaponLevels = sourceWeaponLevels,
             HammerUnlocked = true,
             JetpackUnlocked = true,
+            HealthLevel = 99,
+            DamageLevel = 0,
             DailyDate = "2026-07-15"
         };
 
@@ -149,12 +176,17 @@ public static class ProgressionTests
         AssertEx.Equal(2, sanitized.StageRatings[1], "Expected valid ratings to be preserved without aliasing.");
         AssertEx.Equal(3, sanitized.StageRatings[2], "Expected ratings above three to clamp to three.");
         AssertEx.Equal(3, sanitized.StageRatings[3], "Expected all excessive ratings to clamp to three.");
+        AssertEx.True(sanitized.StageFragments[0], "Expected collected fragments to survive sanitization.");
+        AssertEx.Equal(6, sanitized.StageFragments.Length,
+            "Expected sanitization to restore the authored fragment count.");
         AssertEx.Equal(6, sanitized.StageRatings.Length, "Expected sanitization to restore the authored rating count.");
         AssertEx.Equal(1, sanitized.WeaponLevels[0], "Expected weapon levels below one to clamp to one.");
         AssertEx.Equal(13, sanitized.WeaponLevels[1], "Expected valid weapon levels to be preserved without aliasing.");
         AssertEx.Equal(20, sanitized.WeaponLevels[2], "Expected weapon levels above twenty to clamp to twenty.");
         AssertEx.True(sanitized.HammerUnlocked, "Expected valid hammer unlocks to be preserved.");
         AssertEx.True(sanitized.JetpackUnlocked, "Expected valid jetpack unlocks to be preserved.");
+        AssertEx.Equal(20, sanitized.HealthLevel, "Expected health upgrades to clamp at level twenty.");
+        AssertEx.Equal(1, sanitized.DamageLevel, "Expected damage upgrades to clamp at level one.");
         AssertEx.Equal("2026-07-15", sanitized.DailyDate, "Expected a valid daily date to be preserved.");
 
         int[] returnedRatings = sanitized.StageRatings;

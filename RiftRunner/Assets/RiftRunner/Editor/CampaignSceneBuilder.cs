@@ -4,6 +4,7 @@ using System.Globalization;
 using RiftRunner.Campaign;
 using RiftRunner.Combat;
 using RiftRunner.Enemies;
+using RiftRunner.Progression;
 using RiftRunner.Stage;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -87,7 +88,8 @@ public static class CampaignSceneBuilder
         CreateBackdrop(backdrop.transform, plan.ExitX + 12f, stageIndex, fallbackSprite);
         CreateRoute(geometry.transform, plan, stageIndex, groundLayer, fallbackSprite);
         CreateTraversalSetPieces(geometry.transform, plan, stageIndex, groundLayer, fallbackSprite);
-        CreateBranches(geometry.transform, plan, groundLayer, fallbackSprite);
+        List<FragmentPickup2D> fragmentPickups = CreateBranches(
+            geometry.transform, plan, groundLayer, fallbackSprite);
 
         float playerY = plan.SurfaceAt(plan.PlayerStartX) + 1.1f;
         VerticalSliceBuilder.PlayerBundle player = VerticalSliceBuilder.CreatePlayer(
@@ -139,6 +141,19 @@ public static class CampaignSceneBuilder
             checkpoints.ToArray(),
             gates.ToArray(),
             CopyIds(blueprint.FragmentIds));
+        for (int index = 0; index < fragmentPickups.Count; index++)
+        {
+            fragmentPickups[index].Bind(stage);
+        }
+
+        GameObject progressObject = VerticalSliceBuilder.CreateChild(systems.transform, "Campaign Progress");
+        CampaignProgressController campaignProgress =
+            progressObject.AddComponent<CampaignProgressController>();
+        campaignProgress.Configure(
+            stageIndex + 1,
+            stage,
+            player.Health,
+            player.Root.GetComponent<PlayerBlaster>());
 
         CreateHazardFloor(systems.transform, plan, stage);
         CreateExit(systems.transform, plan, stage, fallbackSprite);
@@ -309,12 +324,13 @@ public static class CampaignSceneBuilder
         }
     }
 
-    private static void CreateBranches(
+    private static List<FragmentPickup2D> CreateBranches(
         Transform parent,
         StageLayoutPlan plan,
         int groundLayer,
         Sprite fallbackSprite)
     {
+        var pickups = new List<FragmentPickup2D>();
         Sprite branchTile = SuppliedAssetImporter.LoadSprite("Environment/Tiles/Tile_96.png") ?? fallbackSprite;
         for (int index = 0; index < plan.Branches.Count; index++)
         {
@@ -350,7 +366,17 @@ public static class CampaignSceneBuilder
                 new Vector3((branch.StartX + branch.RejoinX) * 0.5f, routeSurface + branch.Height + 1.2f, -0.2f),
                 new Vector2(0.9f, 0.9f));
             marker.transform.rotation = Quaternion.Euler(0f, 0f, 45f);
+            if (branch.Kind == BranchKind.Fragment)
+            {
+                CircleCollider2D collider = marker.AddComponent<CircleCollider2D>();
+                collider.isTrigger = true;
+                FragmentPickup2D pickup = marker.AddComponent<FragmentPickup2D>();
+                pickup.Configure(branch.MarkerId);
+                pickups.Add(pickup);
+            }
         }
+
+        return pickups;
     }
 
     private static EncounterGate2D CreateEncounter(

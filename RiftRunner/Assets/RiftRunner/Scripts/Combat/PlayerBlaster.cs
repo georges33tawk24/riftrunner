@@ -142,6 +142,16 @@ public sealed class PlayerBlaster : MonoBehaviour
         return true;
     }
 
+    public void ApplyPersistentDamageLevel(int level)
+    {
+        if (level < 1 || level > 20)
+        {
+            throw new ArgumentOutOfRangeException(nameof(level));
+        }
+
+        damage = 12f * (1f + (level - 1) * 0.08f);
+    }
+
     private void Update()
     {
         EnsureInitialized();

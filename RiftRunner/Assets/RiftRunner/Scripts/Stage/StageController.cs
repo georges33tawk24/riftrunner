@@ -37,6 +37,15 @@ public sealed class StageController : MonoBehaviour
         }
     }
 
+    public int CollectedFragmentCount
+    {
+        get
+        {
+            EnsureConfigured();
+            return progress.CollectedFragmentCount;
+        }
+    }
+
     public void Configure(
         Transform configuredPlayerRoot,
         Rigidbody2D configuredPlayerBody,
