@@ -16,7 +16,7 @@ public static class BuildAutomation
         Directory.CreateDirectory(outputDirectory);
         BuildPlayerOptions options = new BuildPlayerOptions
         {
-            scenes = CampaignSceneBuilder.GetScenePaths(),
+            scenes = CampaignSceneBuilder.GetBuildScenePaths(),
             locationPathName = Path.Combine(outputDirectory, "RiftRunner.app"),
             target = BuildTarget.StandaloneOSX,
             options = BuildOptions.Development

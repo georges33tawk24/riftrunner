@@ -29,6 +29,11 @@ public sealed class CampaignProgressController : MonoBehaviour
         }
     }
 
+    public int StageNumber
+    {
+        get { return stageNumber; }
+    }
+
     public void Configure(
         int configuredStageNumber,
         StageController configuredStage,

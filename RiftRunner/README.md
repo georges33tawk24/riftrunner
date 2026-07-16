@@ -54,7 +54,7 @@ The Unity project is the repository's `RiftRunner/` directory. Source developmen
 
 Open `RiftRunner/` in the Unity editor on the publishing computer. If that computer uses Unity `6.3 LTS`, Unity is expected to offer a one-time project upgrade. Commit or copy the project before accepting it; after the upgrade, use the upgraded project for final Android and iOS verification.
 
-After package import, the strict uGUI compile gate above must pass before scene generation, Unity tests, or publishing claims.
+After package import, the strict uGUI compile gate above must pass before scene generation, Unity tests, or publishing claims. Full campaign generation creates `MainMenu`, `StageSelect`, five normal stages, and `CoreCitadel`, with menu, pause, settings, upgrade, and results UI wired from source.
 
 Phase 2 adds Unity adapters and generated scenes around these tested subsystem APIs.
 

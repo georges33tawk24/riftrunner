@@ -43,10 +43,13 @@ public static class CampaignSceneBuilder
                 font);
         }
 
-        var buildScenes = new EditorBuildSettingsScene[scenePaths.Length];
-        for (int index = 0; index < scenePaths.Length; index++)
+        GameUiSceneBuilder.BuildMenuScenes();
+
+        string[] buildScenePaths = GetBuildScenePaths();
+        var buildScenes = new EditorBuildSettingsScene[buildScenePaths.Length];
+        for (int index = 0; index < buildScenePaths.Length; index++)
         {
-            buildScenes[index] = new EditorBuildSettingsScene(scenePaths[index], true);
+            buildScenes[index] = new EditorBuildSettingsScene(buildScenePaths[index], true);
         }
 
         EditorBuildSettings.scenes = buildScenes;
@@ -63,6 +66,16 @@ public static class CampaignSceneBuilder
                 "_" + ToSceneName(CampaignBlueprints.All[index].DisplayName) + ".unity";
         }
 
+        return paths;
+    }
+
+    public static string[] GetBuildScenePaths()
+    {
+        string[] campaign = GetScenePaths();
+        var paths = new string[campaign.Length + 2];
+        paths[0] = GameUiSceneBuilder.MainMenuScenePath;
+        paths[1] = GameUiSceneBuilder.StageSelectScenePath;
+        Array.Copy(campaign, 0, paths, 2, campaign.Length);
         return paths;
     }
 
@@ -165,6 +178,12 @@ public static class CampaignSceneBuilder
             font,
             player.Input,
             "RIFT RUNNER - " + blueprint.DisplayName.ToUpperInvariant());
+        GameUiSceneBuilder.CreateCampaignOverlay(
+            root.transform,
+            stage,
+            campaignProgress,
+            SuppliedAssetImporter.LoadSprite("UI/BigBgBox.png") ?? fallbackSprite,
+            font);
 
         EditorSceneManager.MarkSceneDirty(scene);
         if (!EditorSceneManager.SaveScene(scene, scenePath))
