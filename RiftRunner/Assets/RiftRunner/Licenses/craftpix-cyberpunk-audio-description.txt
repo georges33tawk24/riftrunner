@@ -1,0 +1,64 @@
+Pack #4 includes:
+
+Music Tracks:
+
+Battle_theme_Halloween_looped – battle or main theme for the Halloween pack
+
+Main_theme_Halloween_looped – main Halloween theme
+
+Battle_theme_exclusion_zone_looped – battle theme for the Exclusion Zone
+
+Main_theme_exclusion_zone_looped – main theme for the Exclusion Zone
+
+Main_theme_exclusion_zone_alternative_looped – alternative version of the main Exclusion Zone theme
+
+Sounds inspired by the "Halloween Pack":
+
+Vampire_1, Vampire_2 – two variations of vampire hissing
+
+Zombie – zombie sound
+
+Throw – throwing sound
+
+Vampire_spell – spell attack sound used by the vampire
+
+Pumpkin_portal – sound of a portal appearing inside a pumpkin
+
+Pumpkin_portal_magic – sound of a magical pumpkin portal appearing
+
+Sounds inspired by the "Halloween Stuff" pack:
+
+Car_drive_looped – car driving (looped)
+
+Car_stops – car braking with a screech
+
+Bat_flying_looped – bat flying (looped)
+
+Bat_squeaks, Bat_squeaks_single – bat squeaks
+
+Ghost – ghostly “Boo”
+
+Ghost_laughs – ghost laughter
+
+Sounds inspired by the "Exclusion Zone" series packs:
+
+Shot_1 – Shot_4 – different shooting variations
+
+Raven_attack – raven attack sound
+
+Raven_flying_looped – raven flying sound
+
+Change_weapons – weapon switching sound
+
+Take_a_weapon – sound of picking up a weapon
+
+Reloading_weapons – weapon reloading sound
+
+Punch_1, Punch_2 – two punch variations, suitable for the demoness and zombie characters from the Halloween series
+
+Spit_1, Spit_2 – two spit variations for the boss monster and rat monster
+
+Bears_roar_1, Bears_roar_2 – two roar variations for the bear boss
+
+Boars_roar – boar roar sound
+

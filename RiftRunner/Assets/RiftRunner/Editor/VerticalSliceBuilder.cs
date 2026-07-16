@@ -22,9 +22,13 @@ public static class VerticalSliceBuilder
     [MenuItem("Rift Runner/Build Vertical Slice")]
     public static void Build()
     {
+        SuppliedAssetImporter.ApplyImportSettings();
         EnsureFolder("Assets/RiftRunner/Scenes");
         int groundLayer = EnsureLayer("Ground");
         Sprite whiteSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
+        Sprite tileSprite = SuppliedAssetImporter.LoadSprite("Environment/Tiles/Tile_01.png") ?? whiteSprite;
+        Sprite heroSprite = SuppliedAssetImporter.LoadSprite("Hero/Idle/Idle_00.png") ?? whiteSprite;
+        Sprite alienSprite = SuppliedAssetImporter.LoadSprite("Alien01/FlyIdle/Alien1-FlyIdle_0.png") ?? whiteSprite;
         Font font = AssetDatabase.GetBuiltinExtraResource<Font>("Arial.ttf");
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -33,12 +37,12 @@ public static class VerticalSliceBuilder
         GameObject actors = CreateChild(root.transform, "Actors");
         GameObject systems = CreateChild(root.transform, "Systems");
 
-        CreateWorldGeometry(geometry.transform, whiteSprite, groundLayer);
-        PlayerBundle player = CreatePlayer(actors.transform, whiteSprite, groundLayer);
+        CreateWorldGeometry(geometry.transform, tileSprite, groundLayer);
+        PlayerBundle player = CreatePlayer(actors.transform, heroSprite, groundLayer);
         Projectile2D projectileTemplate = CreateProjectileTemplate(systems.transform, whiteSprite);
         AlienBundle alien = CreateAlien(
             actors.transform,
-            whiteSprite,
+            alienSprite,
             player.Root.transform,
             player.Health);
         player.Sensor.Register(alien.Targetable);
@@ -50,6 +54,7 @@ public static class VerticalSliceBuilder
             player,
             alien.Health);
         ConfigurePlayerBlaster(player, projectileTemplate, systems.transform);
+        CreateMusic(systems.transform);
         CreateCamera(root.transform, player);
         CreateHudAndControls(root.transform, whiteSprite, font, player.Input);
 
@@ -81,6 +86,10 @@ public static class VerticalSliceBuilder
         probe.Configure(collider, 1 << groundLayer, 0.14f, 0.1f);
         PlayerMotor2D motor = player.AddComponent<PlayerMotor2D>();
         motor.Configure(body, probe, input);
+        SpriteSequenceAnimator animator = player.AddComponent<SpriteSequenceAnimator>();
+        animator.Configure(player.GetComponent<SpriteRenderer>());
+        RegisterPlayerAnimations(animator);
+        animator.Bind(motor);
         DamageableBehaviour health = player.AddComponent<DamageableBehaviour>();
         health.Configure(100f, 0.35f);
         TargetingSensor2D sensor = player.AddComponent<TargetingSensor2D>();
@@ -127,6 +136,7 @@ public static class VerticalSliceBuilder
         attack.Configure(12f, DamageKind.Kinetic, 0.28f);
         SpriteSequenceAnimator animator = alien.AddComponent<SpriteSequenceAnimator>();
         animator.Configure(alien.GetComponent<SpriteRenderer>());
+        RegisterAlienAnimations(animator);
         EnemyController2D controller = alien.AddComponent<EnemyController2D>();
         controller.Configure(
             body, health, player, playerHealth, attack, animator,
@@ -253,11 +263,110 @@ public static class VerticalSliceBuilder
         scaler.matchWidthOrHeight = 0.5f;
 
         CreateLabel(canvasObject.transform, font, "RIFT RUNNER — BREACH ALLEY", new Vector2(0f, -45f));
+        CreateHealthArt(canvasObject.transform);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Left, "LEFT", new Vector2(140f, 140f), false);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Right, "RIGHT", new Vector2(330f, 140f), false);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Jump, "JUMP", new Vector2(-150f, 160f), true);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Fire, "FIRE", new Vector2(-350f, 125f), true);
         CreateControl(canvasObject.transform, whiteSprite, font, router, TouchActionButton.Action.Dash, "DASH", new Vector2(-545f, 160f), true);
+    }
+
+    private static void RegisterPlayerAnimations(SpriteSequenceAnimator animator)
+    {
+        RegisterAnimation(animator, "Idle", "Hero/Idle", 12f, true);
+        RegisterAnimation(animator, "Run", "Hero/Walk", 14f, true);
+        RegisterAnimation(animator, "JumpRise", "Hero/Jump", 12f, false);
+        RegisterAnimation(animator, "Fall", "Hero/Jump", 12f, false);
+        RegisterAnimation(animator, "Dash", "Hero/Roll or DoubleJump", 16f, false);
+        RegisterAnimation(animator, "WallSlide", "Hero/Slide", 12f, true);
+    }
+
+    private static void RegisterAlienAnimations(SpriteSequenceAnimator animator)
+    {
+        RegisterAnimation(animator, "Idle", "Alien01/FlyIdle", 12f, true);
+        RegisterAnimation(animator, "Move", "Alien01/FlyMove", 14f, true);
+        RegisterAnimation(animator, "Attack", "Alien01/Attack", 16f, false);
+    }
+
+    private static void RegisterAnimation(
+        SpriteSequenceAnimator animator,
+        string stateName,
+        string folder,
+        float framesPerSecond,
+        bool loop)
+    {
+        Sprite[] frames = SuppliedAssetImporter.LoadSequence(folder);
+        if (frames.Length > 0)
+        {
+            animator.RegisterSequence(stateName, frames, framesPerSecond, loop);
+        }
+    }
+
+    private static void CreateMusic(Transform parent)
+    {
+        AudioClip music = SuppliedAssetImporter.LoadAudio(
+            "Music/Main_theme_exclusion_zone_looped.wav");
+        if (music == null)
+        {
+            return;
+        }
+
+        GameObject audioObject = CreateChild(parent, "Cyberpunk Music");
+        AudioSource source = audioObject.AddComponent<AudioSource>();
+        source.clip = music;
+        source.loop = true;
+        source.playOnAwake = true;
+        source.volume = 0.55f;
+    }
+
+    private static void CreateHealthArt(Transform parent)
+    {
+        Sprite fill = SuppliedAssetImporter.LoadSprite("UI/GreenHealthBar.png");
+        Sprite frame = SuppliedAssetImporter.LoadSprite("UI/HealthBar.png");
+        CreateHudImage(parent, "Health Fill", fill, new Vector2(190f, -85f));
+        CreateHudImage(parent, "Health Frame", frame, new Vector2(190f, -85f));
+    }
+
+    private static void CreateHudImage(
+        Transform parent,
+        string name,
+        Sprite sprite,
+        Vector2 position)
+    {
+        if (sprite == null)
+        {
+            return;
+        }
+
+        GameObject imageObject = new GameObject(name, typeof(RectTransform), typeof(Image));
+        imageObject.transform.SetParent(parent, false);
+        RectTransform rect = imageObject.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMax = rect.anchorMin;
+        rect.anchoredPosition = position;
+        rect.sizeDelta = new Vector2(320f, 60f);
+        Image image = imageObject.GetComponent<Image>();
+        image.sprite = sprite;
+        image.preserveAspect = true;
+    }
+
+    private static Sprite GetControlSprite(TouchActionButton.Action action)
+    {
+        switch (action)
+        {
+            case TouchActionButton.Action.Left:
+                return SuppliedAssetImporter.LoadSprite("UI/LeftArrow.png");
+            case TouchActionButton.Action.Right:
+                return SuppliedAssetImporter.LoadSprite("UI/RightArrow.png");
+            case TouchActionButton.Action.Jump:
+                return SuppliedAssetImporter.LoadSprite("Controls/icon_jump.png");
+            case TouchActionButton.Action.Fire:
+                return SuppliedAssetImporter.LoadSprite("Controls/icon_target.png");
+            case TouchActionButton.Action.Dash:
+                return SuppliedAssetImporter.LoadSprite("Controls/button_circle.png");
+            default:
+                throw new ArgumentOutOfRangeException(nameof(action));
+        }
     }
 
     private static void CreateControl(
@@ -280,7 +389,7 @@ public static class VerticalSliceBuilder
         rect.anchoredPosition = position;
         rect.sizeDelta = new Vector2(150f, 150f);
         Image image = buttonObject.GetComponent<Image>();
-        image.sprite = sprite;
+        image.sprite = GetControlSprite(action) ?? sprite;
         image.color = new Color(0.12f, 0.8f, 1f, 0.42f);
         buttonObject.GetComponent<TouchActionButton>().Configure(router, action);
         CreateCenteredText(buttonObject.transform, font, label, 26);
@@ -342,9 +451,16 @@ public static class VerticalSliceBuilder
         Color color,
         int layer)
     {
-        GameObject gameObject = CreateSpriteObject(parent, name, sprite, color, position, size);
+        GameObject gameObject = CreateChild(parent, name);
+        gameObject.transform.position = position;
         gameObject.layer = layer;
-        gameObject.AddComponent<BoxCollider2D>();
+        SpriteRenderer renderer = gameObject.AddComponent<SpriteRenderer>();
+        renderer.sprite = sprite;
+        renderer.color = color;
+        renderer.drawMode = SpriteDrawMode.Tiled;
+        renderer.size = size;
+        BoxCollider2D collider = gameObject.AddComponent<BoxCollider2D>();
+        collider.size = size;
         return gameObject;
     }
 
@@ -372,10 +488,14 @@ public static class VerticalSliceBuilder
     {
         GameObject gameObject = CreateChild(parent, name);
         gameObject.transform.position = position;
-        gameObject.transform.localScale = new Vector3(size.x, size.y, 1f);
         SpriteRenderer renderer = gameObject.AddComponent<SpriteRenderer>();
         renderer.sprite = sprite;
         renderer.color = color;
+        Vector2 spriteSize = sprite == null ? Vector2.one : sprite.bounds.size;
+        gameObject.transform.localScale = new Vector3(
+            size.x / Mathf.Max(0.01f, spriteSize.x),
+            size.y / Mathf.Max(0.01f, spriteSize.y),
+            1f);
         return gameObject;
     }
 

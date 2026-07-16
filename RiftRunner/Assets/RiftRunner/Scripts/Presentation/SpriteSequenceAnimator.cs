@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RiftRunner.Movement;
 using UnityEngine;
 
 namespace RiftRunner.Presentation
@@ -32,6 +33,7 @@ public sealed class SpriteSequenceAnimator : MonoBehaviour
 
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private List<SequenceDefinition> sequences = new List<SequenceDefinition>();
+    [SerializeField] private PlayerMotor2D playerMotor;
 
     private readonly Dictionary<string, RuntimeSequence> runtimeSequences =
         new Dictionary<string, RuntimeSequence>(StringComparer.Ordinal);
@@ -56,10 +58,41 @@ public sealed class SpriteSequenceAnimator : MonoBehaviour
         bool loop)
     {
         ValidateSequence(stateName, frames, framesPerSecond);
-        runtimeSequences[stateName] = new RuntimeSequence(
-            (Sprite[])frames.Clone(),
-            framesPerSecond,
-            loop);
+        SequenceDefinition definition = null;
+        for (int index = 0; index < sequences.Count; index++)
+        {
+            if (sequences[index] != null &&
+                string.Equals(sequences[index].name, stateName, StringComparison.Ordinal))
+            {
+                definition = sequences[index];
+                break;
+            }
+        }
+
+        if (definition == null)
+        {
+            definition = new SequenceDefinition();
+            sequences.Add(definition);
+        }
+
+        definition.name = stateName;
+        definition.frames = (Sprite[])frames.Clone();
+        definition.framesPerSecond = framesPerSecond;
+        definition.loop = loop;
+        RegisterRuntime(definition);
+    }
+
+    public void Bind(PlayerMotor2D configuredPlayerMotor)
+    {
+        if (configuredPlayerMotor == null)
+        {
+            throw new ArgumentNullException(nameof(configuredPlayerMotor));
+        }
+
+        UnsubscribePlayerMotor();
+        playerMotor = configuredPlayerMotor;
+        SubscribePlayerMotor();
+        Play(playerMotor.MotionState);
     }
 
     public bool Play(string stateName)
@@ -129,6 +162,28 @@ public sealed class SpriteSequenceAnimator : MonoBehaviour
         Tick(Time.deltaTime);
     }
 
+    private void Awake()
+    {
+        if (spriteRenderer != null)
+        {
+            RebuildSerializedSequences();
+        }
+    }
+
+    private void OnEnable()
+    {
+        SubscribePlayerMotor();
+        if (playerMotor != null && spriteRenderer != null)
+        {
+            Play(playerMotor.MotionState);
+        }
+    }
+
+    private void OnDisable()
+    {
+        UnsubscribePlayerMotor();
+    }
+
     private void RebuildSerializedSequences()
     {
         runtimeSequences.Clear();
@@ -142,12 +197,40 @@ public sealed class SpriteSequenceAnimator : MonoBehaviour
                 continue;
             }
 
-            RegisterSequence(
-                sequence.name,
-                sequence.frames,
-                sequence.framesPerSecond,
-                sequence.loop);
+            RegisterRuntime(sequence);
         }
+    }
+
+    private void RegisterRuntime(SequenceDefinition sequence)
+    {
+        runtimeSequences[sequence.name] = new RuntimeSequence(
+            (Sprite[])sequence.frames.Clone(),
+            sequence.framesPerSecond,
+            sequence.loop);
+    }
+
+    private void SubscribePlayerMotor()
+    {
+        if (playerMotor == null)
+        {
+            return;
+        }
+
+        playerMotor.MotionStateChanged -= OnPlayerMotionStateChanged;
+        playerMotor.MotionStateChanged += OnPlayerMotionStateChanged;
+    }
+
+    private void UnsubscribePlayerMotor()
+    {
+        if (playerMotor != null)
+        {
+            playerMotor.MotionStateChanged -= OnPlayerMotionStateChanged;
+        }
+    }
+
+    private void OnPlayerMotionStateChanged(string stateName)
+    {
+        Play(stateName);
     }
 
     private void EnsureConfigured()
