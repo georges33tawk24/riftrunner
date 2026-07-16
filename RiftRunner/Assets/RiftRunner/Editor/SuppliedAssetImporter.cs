@@ -17,6 +17,10 @@ public static class SuppliedAssetImporter
         ConfigureTextures(ArtRoot + "/Environment", 32f, FilterMode.Point);
         ConfigureTextures(ArtRoot + "/Hero", 96f, FilterMode.Point);
         ConfigureTextures(ArtRoot + "/Alien01", 96f, FilterMode.Point);
+        ConfigureTextures(ArtRoot + "/Alien02", 96f, FilterMode.Point);
+        ConfigureTextures(ArtRoot + "/Alien03", 96f, FilterMode.Point);
+        ConfigureTextures(ArtRoot + "/Alien04", 96f, FilterMode.Point);
+        ConfigureTextures(ArtRoot + "/Alien05", 96f, FilterMode.Point);
         ConfigureTextures(ArtRoot + "/BossCharacter3", 96f, FilterMode.Point);
         ConfigureTextures(ArtRoot + "/Controls", 100f, FilterMode.Bilinear);
         ConfigureTextures(ArtRoot + "/UI", 100f, FilterMode.Bilinear);

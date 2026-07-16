@@ -8,7 +8,7 @@ From the repository root, run:
 dotnet run --project Tools/RiftRunner.CoreTests/RiftRunner.CoreTests.csproj
 ```
 
-The dependency-free test runner validates the editor-independent gameplay core and deterministic campaign layouts. The current suite contains 67 tests.
+The dependency-free test runner validates the editor-independent gameplay core, deterministic campaign layouts, and five-profile enemy roster. The current suite contains 69 tests.
 
 ## Compile-check Unity runtime adapters locally
 

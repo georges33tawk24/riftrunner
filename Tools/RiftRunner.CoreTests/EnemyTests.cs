@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using RiftRunner.Enemies;
 
 public static class EnemyTests
@@ -140,6 +141,49 @@ public static class EnemyTests
         AssertEx.Throws<ArgumentOutOfRangeException>(
             () => boss.Update(1.01f),
             "Expected boss phases to reject health above one.");
+    }
+
+    [CoreTest("enemy roster defines five distinct supplied-art archetypes")]
+    public static void EnemyRosterDefinesFiveDistinctArchetypes()
+    {
+        IReadOnlyList<EnemyProfile> profiles = EnemyProfiles.All;
+        AssertEx.Equal(5, profiles.Count, "Expected the complete launch enemy roster.");
+        var archetypes = new HashSet<EnemyArchetype>();
+        var artFolders = new HashSet<string>();
+        for (int index = 0; index < profiles.Count; index++)
+        {
+            AssertEx.True(archetypes.Add(profiles[index].Archetype),
+                "Expected each profile to have a distinct gameplay archetype.");
+            AssertEx.True(artFolders.Add(profiles[index].ArtFolder),
+                "Expected each profile to use a distinct supplied alien character.");
+            AssertEx.True(profiles[index].MaximumHealth > 0f && profiles[index].Damage > 0f,
+                "Expected every enemy profile to have valid combat tuning.");
+        }
+    }
+
+    [CoreTest("foundry encounter composition uses every alien archetype")]
+    public static void FoundryCompositionUsesEveryArchetype()
+    {
+        var used = new HashSet<EnemyArchetype>();
+        for (int encounterIndex = 0; encounterIndex < 6; encounterIndex++)
+        {
+            IReadOnlyList<EnemyProfile> composition = EnemyRosterPlanner.CreateComposition(
+                5,
+                encounterIndex,
+                3);
+            for (int enemyIndex = 0; enemyIndex < composition.Count; enemyIndex++)
+            {
+                used.Add(composition[enemyIndex].Archetype);
+            }
+        }
+
+        AssertEx.Equal(5, used.Count, "Expected Rift Foundry to mix the complete alien roster.");
+        AssertEx.Equal(1, EnemyRosterPlanner.CreateComposition(1, 0, 3).Count,
+            "Expected Breach Alley to introduce a single readable archetype per composition.");
+        AssertEx.True(EnemyProfiles.All[2].LeapImpulse > 0f,
+            "Expected the ambusher profile to have a real leap movement pattern.");
+        AssertEx.Equal(0f, EnemyProfiles.All[3].LeapImpulse,
+            "Expected the armored bruiser to remain grounded and readable.");
     }
 
     private static EnemyBrain CreateBrain()

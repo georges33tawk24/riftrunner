@@ -5,7 +5,7 @@ using UnityEngine;
 namespace RiftRunner.Enemies
 {
 [DisallowMultipleComponent]
-public sealed class EnemyAttack2D : MonoBehaviour
+public sealed class EnemyAttack2D : MonoBehaviour, IEnemyAttackAdapter
 {
     [SerializeField] private float damageAmount = 8f;
     [SerializeField] private DamageKind damageKind = DamageKind.Kinetic;

@@ -58,17 +58,21 @@ public sealed class EnemyController2D : MonoBehaviour
     [SerializeField] private DamageableBehaviour health;
     [SerializeField] private Transform target;
     [SerializeField] private MonoBehaviour targetDamageableBehaviour;
-    [SerializeField] private EnemyAttack2D attack;
+    [SerializeField] private MonoBehaviour attackBehaviour;
     [SerializeField] private SpriteSequenceAnimator animator;
     [SerializeField] private float detectionRange = 9f;
     [SerializeField] private float attackRange = 1.6f;
     [SerializeField] private float attackDuration = 0.45f;
     [SerializeField] private float recoveryDuration = 0.6f;
     [SerializeField] private float movementSpeed = 3f;
+    [SerializeField] private float leapImpulse;
+    [SerializeField] private float leapCooldown = 1f;
 
     private IDamageable targetDamageable;
+    private IEnemyAttackAdapter attack;
     private EnemyBrain brain;
     private float facing = 1f;
+    private float leapCooldownRemaining;
     private EnemyState presentedState = (EnemyState)(-1);
 
     public event Action<EnemyState> StateChanged;
@@ -92,13 +96,15 @@ public sealed class EnemyController2D : MonoBehaviour
         DamageableBehaviour configuredHealth,
         Transform configuredTarget,
         MonoBehaviour configuredTargetDamageable,
-        EnemyAttack2D configuredAttack,
+        MonoBehaviour configuredAttack,
         SpriteSequenceAnimator configuredAnimator,
         float configuredDetectionRange,
         float configuredAttackRange,
         float configuredAttackDuration,
         float configuredRecoveryDuration,
-        float configuredMovementSpeed)
+        float configuredMovementSpeed,
+        float configuredLeapImpulse = 0f,
+        float configuredLeapCooldown = 1f)
     {
         if (configuredBody == null)
         {
@@ -133,7 +139,25 @@ public sealed class EnemyController2D : MonoBehaviour
             throw new ArgumentNullException(nameof(configuredAttack));
         }
 
+        IEnemyAttackAdapter typedAttack = configuredAttack as IEnemyAttackAdapter;
+        if (typedAttack == null)
+        {
+            throw new ArgumentException(
+                "Enemy attack behaviour must implement IEnemyAttackAdapter.",
+                nameof(configuredAttack));
+        }
+
         ValidatePositive(configuredMovementSpeed, nameof(configuredMovementSpeed));
+        if (configuredLeapImpulse < 0f || float.IsNaN(configuredLeapImpulse) ||
+            float.IsInfinity(configuredLeapImpulse))
+        {
+            throw new ArgumentOutOfRangeException(nameof(configuredLeapImpulse));
+        }
+
+        if (configuredLeapImpulse > 0f)
+        {
+            ValidatePositive(configuredLeapCooldown, nameof(configuredLeapCooldown));
+        }
         EnemyBrain configuredBrain = new EnemyBrain(
             configuredDetectionRange,
             configuredAttackRange,
@@ -146,13 +170,17 @@ public sealed class EnemyController2D : MonoBehaviour
         target = configuredTarget;
         targetDamageableBehaviour = configuredTargetDamageable;
         targetDamageable = typedTarget;
-        attack = configuredAttack;
+        attackBehaviour = configuredAttack;
+        attack = typedAttack;
         animator = configuredAnimator;
         detectionRange = configuredDetectionRange;
         attackRange = configuredAttackRange;
         attackDuration = configuredAttackDuration;
         recoveryDuration = configuredRecoveryDuration;
         movementSpeed = configuredMovementSpeed;
+        leapImpulse = configuredLeapImpulse;
+        leapCooldown = configuredLeapCooldown;
+        leapCooldownRemaining = 0f;
         brain = configuredBrain;
         presentedState = (EnemyState)(-1);
         SubscribeHealth();
@@ -169,6 +197,7 @@ public sealed class EnemyController2D : MonoBehaviour
         }
 
         float deltaTime = Time.fixedDeltaTime;
+        leapCooldownRemaining = Mathf.Max(0f, leapCooldownRemaining - deltaTime);
         Vector2 offset = target.position - transform.position;
         float distance = offset.magnitude;
         brain.ObserveDistance(distance);
@@ -188,6 +217,14 @@ public sealed class EnemyController2D : MonoBehaviour
         if (Mathf.Abs(intent.MoveDirection) > 0f)
         {
             facing = intent.MoveDirection;
+        }
+
+        if (leapImpulse > 0f && brain.State == EnemyState.Pursue &&
+            leapCooldownRemaining <= 0f && Mathf.Abs(body.velocity.y) <= 0.08f &&
+            Mathf.Abs(offset.x) > brain.AttackRange && Mathf.Abs(offset.x) < brain.DetectionRange)
+        {
+            body.velocity = new Vector2(body.velocity.x, leapImpulse);
+            leapCooldownRemaining = leapCooldown;
         }
 
         body.velocity = new Vector2(
@@ -265,7 +302,7 @@ public sealed class EnemyController2D : MonoBehaviour
     private void EnsureInitialized()
     {
         if (body == null || health == null || target == null ||
-            targetDamageableBehaviour == null || attack == null)
+            targetDamageableBehaviour == null || attackBehaviour == null)
         {
             throw new InvalidOperationException(
                 "EnemyController2D requires explicit body, health, target, target damageable, and attack dependencies.");
@@ -278,6 +315,16 @@ public sealed class EnemyController2D : MonoBehaviour
             {
                 throw new InvalidOperationException(
                     "Enemy target damageable behaviour must implement IDamageable.");
+            }
+        }
+
+        if (attack == null)
+        {
+            attack = attackBehaviour as IEnemyAttackAdapter;
+            if (attack == null)
+            {
+                throw new InvalidOperationException(
+                    "Enemy attack behaviour must implement IEnemyAttackAdapter.");
             }
         }
 

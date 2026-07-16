@@ -167,6 +167,96 @@ public static class VerticalSliceBuilder
         return new AlienBundle(alien, health, targetable);
     }
 
+    internal static AlienBundle CreateProfiledAlien(
+        Transform parent,
+        EnemyProfile profile,
+        Sprite fallbackSprite,
+        Transform player,
+        DamageableBehaviour playerHealth,
+        Projectile2D projectileTemplate,
+        Transform projectilePoolParent,
+        Vector3 position,
+        string stableId,
+        float tuningScale)
+    {
+        if (profile == null)
+        {
+            throw new ArgumentNullException(nameof(profile));
+        }
+
+        Sprite[] idleFrames = SuppliedAssetImporter.LoadSequence(
+            profile.ArtFolder + "/" + profile.IdleFolder);
+        Sprite initialSprite = idleFrames.Length > 0 ? idleFrames[0] : fallbackSprite;
+        GameObject alien = CreateSpriteObject(
+            parent,
+            profile.DisplayName,
+            initialSprite,
+            Color.white,
+            position,
+            new Vector2(profile.Width, profile.Height));
+        Rigidbody2D body = alien.AddComponent<Rigidbody2D>();
+        body.gravityScale = profile.IdleFolder == "FlyIdle" ? 0f : 3f;
+        body.freezeRotation = true;
+        alien.AddComponent<BoxCollider2D>();
+        DamageableBehaviour health = alien.AddComponent<DamageableBehaviour>();
+        health.Configure(profile.MaximumHealth * tuningScale, 0.12f);
+        Targetable2D targetable = alien.AddComponent<Targetable2D>();
+        targetable.Configure(stableId, health);
+
+        MonoBehaviour attackBehaviour;
+        if (profile.AttackStyle == EnemyAttackStyle.Projectile)
+        {
+            GameObject muzzleObject = CreateChild(alien.transform, "Projectile Muzzle");
+            muzzleObject.transform.localPosition = new Vector3(0.65f, 0.15f, 0f);
+            EnemyProjectileAttack2D projectileAttack = alien.AddComponent<EnemyProjectileAttack2D>();
+            projectileAttack.Configure(
+                projectileTemplate,
+                muzzleObject.transform,
+                alien.transform,
+                projectilePoolParent,
+                player,
+                profile.Damage * tuningScale,
+                profile.TelegraphDuration,
+                9f + tuningScale,
+                3f,
+                3);
+            attackBehaviour = projectileAttack;
+        }
+        else
+        {
+            EnemyAttack2D contactAttack = alien.AddComponent<EnemyAttack2D>();
+            contactAttack.Configure(
+                profile.Damage * tuningScale,
+                DamageKind.Kinetic,
+                profile.TelegraphDuration);
+            attackBehaviour = contactAttack;
+        }
+
+        SpriteSequenceAnimator animator = alien.AddComponent<SpriteSequenceAnimator>();
+        animator.Configure(alien.GetComponent<SpriteRenderer>());
+        RegisterAnimation(animator, "Idle", profile.ArtFolder + "/" + profile.IdleFolder, 12f, true);
+        RegisterAnimation(animator, "Move", profile.ArtFolder + "/" + profile.MoveFolder, 14f, true);
+        RegisterAnimation(animator, "Attack", profile.ArtFolder + "/" + profile.AttackFolder, 16f, false);
+        RegisterAnimation(animator, "Recovery", profile.ArtFolder + "/" + profile.IdleFolder, 10f, true);
+        RegisterAnimation(animator, "Hit", profile.ArtFolder + "/" + profile.AttackFolder, 12f, false);
+        EnemyController2D controller = alien.AddComponent<EnemyController2D>();
+        controller.Configure(
+            body,
+            health,
+            player,
+            playerHealth,
+            attackBehaviour,
+            animator,
+            profile.DetectionRange,
+            profile.AttackRange,
+            profile.AttackDuration,
+            profile.RecoveryDuration,
+            profile.MovementSpeed,
+            profile.LeapImpulse,
+            profile.LeapCooldown);
+        return new AlienBundle(alien, health, targetable);
+    }
+
     private static StageController CreateStageFlow(
         Transform systemsParent,
         Transform geometryParent,

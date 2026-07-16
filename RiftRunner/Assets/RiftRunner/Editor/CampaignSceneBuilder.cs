@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using RiftRunner.Campaign;
 using RiftRunner.Combat;
+using RiftRunner.Enemies;
 using RiftRunner.Stage;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -23,7 +24,6 @@ public static class CampaignSceneBuilder
         int groundLayer = VerticalSliceBuilder.EnsureLayer("Ground");
         Sprite fallbackSprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
         Sprite heroSprite = SuppliedAssetImporter.LoadSprite("Hero/Idle/Idle_00.png") ?? fallbackSprite;
-        Sprite alienSprite = SuppliedAssetImporter.LoadSprite("Alien01/FlyIdle/Alien1-FlyIdle_0.png") ?? fallbackSprite;
         Sprite bossSprite = SuppliedAssetImporter.LoadSprite(
             "BossCharacter3/Idle/skeleton-Idle_0.png") ?? fallbackSprite;
         Font font = AssetDatabase.GetBuiltinExtraResource<Font>("Arial.ttf");
@@ -38,7 +38,6 @@ public static class CampaignSceneBuilder
                 groundLayer,
                 fallbackSprite,
                 heroSprite,
-                alienSprite,
                 bossSprite,
                 font);
         }
@@ -73,7 +72,6 @@ public static class CampaignSceneBuilder
         int groundLayer,
         Sprite fallbackSprite,
         Sprite heroSprite,
-        Sprite alienSprite,
         Sprite bossSprite,
         Font font)
     {
@@ -114,10 +112,11 @@ public static class CampaignSceneBuilder
                 index,
                 player,
                 blueprint,
-                alienSprite,
                 bossSprite,
                 fallbackSprite,
-                groundLayer));
+                groundLayer,
+                projectileTemplate,
+                systems.transform));
         }
 
         var checkpoints = new List<Checkpoint2D>(plan.Checkpoints.Count);
@@ -362,10 +361,11 @@ public static class CampaignSceneBuilder
         int encounterIndex,
         VerticalSliceBuilder.PlayerBundle player,
         StageBlueprint blueprint,
-        Sprite alienSprite,
         Sprite bossSprite,
         Sprite fallbackSprite,
-        int groundLayer)
+        int groundLayer,
+        Projectile2D projectileTemplate,
+        Transform projectilePoolParent)
     {
         Transform group = VerticalSliceBuilder.CreateChild(
             actorsParent,
@@ -382,28 +382,53 @@ public static class CampaignSceneBuilder
                 ? new Color(0.42f, 0.08f, 0.55f)
                 : new Color(0.12f, 0.38f, 0.5f),
             groundLayer);
-        int enemyCount = blueprint.Kind == StageKind.Boss
+        int requestedEnemyCount = blueprint.Kind == StageKind.Boss
             ? 1
             : 1 + Math.Min(2, (blueprint.Difficulty + encounterIndex) / 2);
+        IReadOnlyList<EnemyProfile> composition = blueprint.Kind == StageKind.Boss
+            ? Array.Empty<EnemyProfile>()
+            : EnemyRosterPlanner.CreateComposition(
+                blueprint.Difficulty,
+                encounterIndex,
+                requestedEnemyCount);
+        int enemyCount = blueprint.Kind == StageKind.Boss ? 1 : composition.Count;
         var health = new List<DamageableBehaviour>(enemyCount);
         for (int enemyIndex = 0; enemyIndex < enemyCount; enemyIndex++)
         {
             bool boss = blueprint.Kind == StageKind.Boss;
             float offset = (enemyIndex - (enemyCount - 1) * 0.5f) * 3.2f;
             string targetId = encounter.StableId + "-enemy-" + enemyIndex;
-            VerticalSliceBuilder.AlienBundle enemy = VerticalSliceBuilder.CreateAlien(
-                group,
-                boss ? bossSprite : alienSprite,
-                player.Root.transform,
-                player.Health,
-                new Vector3(encounter.X + offset, encounter.Y + (boss ? 1f : 0f), 0f),
-                targetId,
-                boss ? "Robot Guardian Placeholder" : "Alien " + (enemyIndex + 1),
-                boss ? new Vector2(3.6f, 3.2f) : new Vector2(1.45f, 1.45f),
-                boss ? 420f : 42f + blueprint.Difficulty * 10f,
-                boss ? 24f : 9f + blueprint.Difficulty * 2f,
-                boss ? 2.2f : 2.5f + blueprint.Difficulty * 0.15f,
-                boss);
+            VerticalSliceBuilder.AlienBundle enemy;
+            if (boss)
+            {
+                enemy = VerticalSliceBuilder.CreateAlien(
+                    group,
+                    bossSprite,
+                    player.Root.transform,
+                    player.Health,
+                    new Vector3(encounter.X + offset, encounter.Y + 1f, 0f),
+                    targetId,
+                    "Robot Guardian Placeholder",
+                    new Vector2(3.6f, 3.2f),
+                    420f,
+                    24f,
+                    2.2f,
+                    true);
+            }
+            else
+            {
+                enemy = VerticalSliceBuilder.CreateProfiledAlien(
+                    group,
+                    composition[enemyIndex],
+                    fallbackSprite,
+                    player.Root.transform,
+                    player.Health,
+                    projectileTemplate,
+                    projectilePoolParent,
+                    new Vector3(encounter.X + offset, encounter.Y, 0f),
+                    targetId,
+                    1f + (blueprint.Difficulty - 1) * 0.08f);
+            }
             health.Add(enemy.Health);
             player.Sensor.Register(enemy.Targetable);
         }
