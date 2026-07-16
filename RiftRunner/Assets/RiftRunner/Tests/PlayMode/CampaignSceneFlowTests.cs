@@ -13,6 +13,26 @@ namespace RiftRunner.Tests.PlayMode
 public sealed class CampaignSceneFlowTests
 {
     [UnityTest]
+    public IEnumerator EveryGeneratedCampaignSceneHasItsRequiredRuntimeFlow()
+    {
+        for (int index = 0; index < CampaignBlueprints.All.Count; index++)
+        {
+            string sceneName = (index + 1).ToString("00") + "_" +
+                CampaignBlueprints.All[index].DisplayName.Replace(" ", string.Empty);
+            SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
+            yield return null;
+
+            Assert.That(Object.FindObjectOfType<StageController>(), Is.Not.Null, sceneName);
+            Assert.That(GameObject.Find("Player"), Is.Not.Null, sceneName);
+            Assert.That(GameObject.Find("Stage Exit"), Is.Not.Null, sceneName);
+            Assert.That(Object.FindObjectsOfType<Checkpoint2D>().Length,
+                Is.EqualTo(CampaignBlueprints.All[index].CheckpointIds.Count), sceneName);
+            Assert.That(Object.FindObjectsOfType<EncounterGate2D>().Length,
+                Is.EqualTo(CampaignBlueprints.All[index].EncounterIds.Count), sceneName);
+        }
+    }
+
+    [UnityTest]
     public IEnumerator GeneratedBreachAlleyMaterializesTheValidatedPlan()
     {
         SceneManager.LoadScene("01_BreachAlley", LoadSceneMode.Single);

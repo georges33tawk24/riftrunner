@@ -73,3 +73,5 @@ UNITY_UGUI_ASSEMBLY="$PWD/RiftRunner/Library/ScriptAssemblies/UnityEngine.UI.dll
 ```
 
 If the publishing computer upgrades the project to Unity 6.3, replace `UNITY_EDITOR` with that installed editor path and keep the same commands. Campaign generation is deterministic and recreates six scenes under `Assets/RiftRunner/Scenes/Campaign/` from tested layout plans. The older `GenerateVerticalSlice` entry point remains available as a focused smoke scene.
+
+The same gates are wrapped by `Tools/run-unity-publishing-gates.sh`; see `docs/PUBLISHING_HANDOFF.md` for the one-command publishing-computer workflow and Android/iOS output entry points.
